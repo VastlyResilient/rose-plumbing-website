@@ -85,12 +85,9 @@
   // ---- the stage at scroll s ----
   function applyScene(s, stills) {
     const vw = G.vw;
-    // Hero lettering windows (rule 7): text-free at 0, complete by 630, held to 900.
+    // First-screen info is present at scroll 0 (HVAC rule 1); only HAMDEN rises on scroll.
     const tIn = smoothstep(30, 300, s), tFade = smoothstep(30, 170, s);
-    const ebIn = smoothstep(170, 330, s);
-    const hlIn = smoothstep(250, 440, s);
-    const rtIn = smoothstep(360, 520, s);
-    const actIn = smoothstep(450, 630, s);
+    const ebIn = 1, hlIn = 1, rtIn = 1, actIn = 1;
 
     const frame2 = segmentInOut(s, O + 560, O + 900, O + 1300, O + 1620);
     const frame3 = segmentInOut(s, O + 1760, O + 2140, O + 2540, O + 2700);

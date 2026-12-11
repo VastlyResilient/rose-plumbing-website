@@ -56,7 +56,8 @@ var FRAMES = { count: 0, path: 'film/fc-%03d.webp', pathM: 'film/fc-m-%03d.webp'
     var r = el.getAttribute('data-in').split(',');
     return { el: el, a: +r[0], b: +r[1], k: -1 };
   });
-  var ctaUnit = units.filter(function (u) { return u.el.id === 'heroCtas'; })[0];
+  var heroCtas = $('#heroCtas');
+  var gCold = $('.g-cold', pin), gWarm = $('.g-warm', pin), h1 = $('.hero-title', pin);
   var toggleBtns = $$('.film .toggle-btn');
   var cue = $('#cue');
   var LIGHT_A = 0.27, LIGHT_B = 0.67;           // light-up window of the runway
@@ -122,6 +123,7 @@ var FRAMES = { count: 0, path: 'film/fc-%03d.webp', pathM: 'film/fc-m-%03d.webp'
     }
     var w = smooth(0.35, 0.65, f);
     ovWarm.forEach(function (o) { setOp(o, w.toFixed(3)); }); ovCold.forEach(function (o) { setOp(o, (1 - w).toFixed(3)); });
+    setOp(gWarm, w.toFixed(3)); setOp(gCold, (1 - w).toFixed(3));
     var sw = state.override === null ? smooth(0.4, 1, f) : state.override;
     stripWarm.forEach(function (s) { setOp(s, sw.toFixed(3)); });
     var warm = f >= 0.5;
@@ -156,7 +158,7 @@ var FRAMES = { count: 0, path: 'film/fc-%03d.webp', pathM: 'film/fc-m-%03d.webp'
     var portrait = innerHeight > innerWidth;
     var iw = portrait ? 861 : 1600, ih = portrait ? 1530 : 900;
     var S = portrait ? 1.2 : 1.0;                 // reference: 1.2 phones; desktop 1.0 keeps the house above the copy
-    var target = portrait ? 0.283 : 0.205, margin = portrait ? 10 : 6;
+    var target = portrait ? 0.19 : 0.205, margin = 6;   // aim: the lower part of the wisp clears the headline
     var W = pin.clientWidth, H = pin.clientHeight;
     var s0 = Math.max(W / iw, H / ih), rh = ih * s0, top0 = (H - rh) * 0.4;
     var T = heroContent.offsetTop + heroTop.offsetTop + heroTop.offsetHeight;
@@ -165,6 +167,15 @@ var FRAMES = { count: 0, path: 'film/fc-%03d.webp', pathM: 'film/fc-m-%03d.webp'
     d = Math.max(0, d, 28 - slack);
     pin.style.setProperty('--fy', d.toFixed(1) + 'px');
     pin.style.setProperty('--fs', String(S));
+    // headline grade sits on the h1 box (pin coordinates)
+    var hy = heroContent.offsetTop + heroTop.offsetTop + h1.offsetTop + h1.offsetHeight / 2;
+    pin.style.setProperty('--gy', hy.toFixed(0) + 'px');
+    pin.style.setProperty('--gw', Math.min(W * (portrait ? 1.0 : 0.62), Math.max.apply(null, $$('.hl-line', h1).map(function (l) { return l.offsetWidth; })) * 0.5 + 320).toFixed(0) + 'px');
+    pin.style.setProperty('--gh', (h1.offsetHeight * 0.5 + 70).toFixed(0) + 'px');
+    var rr = $('.rating', pin).getBoundingClientRect(), pr = pin.getBoundingClientRect();
+    pin.style.setProperty('--ry', (rr.top + rr.height / 2 - pr.top).toFixed(0) + 'px');
+    pin.style.setProperty('--rw', (rr.width / 2 + 70).toFixed(0) + 'px');
+    pin.style.setProperty('--rh', (rr.height / 2 + 22).toFixed(0) + 'px');
     pin._frame = { d: d, S: S, T: T, chimney: (top0 + 0.283 * rh) * S + d, wispTop: (top0 + 0.155 * rh) * S + d, ridge: (top0 + 0.352 * rh) * S + d };
   }
 
@@ -308,8 +319,8 @@ var FRAMES = { count: 0, path: 'film/fc-%03d.webp', pathM: 'film/fc-m-%03d.webp'
     if (hp !== heat.p) drawHeat(hp);
     // one Call + Book pair: header pair steps aside while the hero pair is on screen
     var hide = false;
-    if (ctaUnit.k > 0.5) {
-      var r = ctaUnit.el.getBoundingClientRect();
+    {
+      var r = heroCtas.getBoundingClientRect();
       hide = r.bottom > nav.offsetHeight && r.top < window.innerHeight;
     }
     if (hide !== navCtas._h) { navCtas._h = hide; navCtas.classList.toggle('handoff', hide); }

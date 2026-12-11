@@ -85,6 +85,8 @@
         <div class="ov ov-warm"></div>
       </div>
     </div>
+    <!-- feathered grade behind the headline only (milky in the cold state, dusk-dark in the warm state) -->
+    <div class="hl-grade" aria-hidden="true"><div class="g g-cold"></div><div class="g g-warm"></div></div>
     <!-- the reference's 10vh atmospheric strips, baked: blurred + saturated copies of the same frames, masked -->
     <div class="blur-overlay blur-overlay-top" aria-hidden="true"><div class="strip-in">
       <picture><source media="(orientation: portrait)" srcset="media/cold-strip-m.webp"><img class="ph strip-cold" src="media/cold-strip-d.webp" alt=""></picture>
@@ -99,19 +101,19 @@
 
     <div class="hero-content">
       <div class="hero-top">
-        <p class="eyebrow u" data-in=".03,.10" data-season="eyebrow">Plumbing &amp; heating · Hamden, CT · Open 24 hours</p>
-        <h1 class="hero-title"><span class="u" data-in=".07,.15" id="hl1">No heat tonight?</span><br><span class="u" data-in=".12,.20"><span class="title-accent" id="hlAccent">Call Dave.</span><br class="m-br"> <span id="hl2">Warm again.</span></span></h1>
+        <p class="eyebrow" data-season="eyebrow">Plumbing &amp; heating · Hamden, CT · Open 24 hours</p>
+        <h1 class="hero-title"><span class="hl-line" id="hl1">No heat tonight?</span><br><span class="hl-line"><span class="title-accent" id="hlAccent">Call Dave.</span> <span id="hl2">Warm again.</span></span></h1>
       </div>
       <div class="hero-bottom">
-        <div class="theme-toggle u" data-in=".17,.25" role="radiogroup" aria-label="The same house, before and after Rose">
+        <div class="theme-toggle u" data-in=".03,.11" role="radiogroup" aria-label="The same house, before and after Rose">
           <div class="toggle-indicator" aria-hidden="true"></div>
           <button class="toggle-btn" type="button" role="radio" aria-checked="false" data-state="cold"><span class="label">No heat</span><span class="subtext">Before Rose</span></button>
           <button class="toggle-btn active" type="button" role="radio" aria-checked="true" data-state="warm"><span class="label">Heat's back</span><span class="subtext">After Rose</span></button>
         </div>
         <p class="hero-footer u" data-in=".56,.64" data-season="sub">Boilers, furnaces, frozen pipes and no hot water. Rose Plumbing &amp; Heating answers 24 hours a day, 7 days a week, across Hamden and New Haven County.</p>
         <div class="hero-row">
-        <p class="rating u" data-in=".50,.58"><a href="https://www.google.com/maps/place/maps?cid=10846408543214167928" rel="noopener">4.6 ★ · 19 Google reviews</a></p>
-        <div class="hero-ctas u" data-in=".62,.70" id="heroCtas">
+        <p class="rating"><a href="https://www.google.com/maps/place/maps?cid=10846408543214167928" rel="noopener">4.6 ★ · 19 Google reviews</a></p>
+        <div class="hero-ctas" id="heroCtas">
           <a class="cta-button cta-call" href="tel:+12039962129">Call (203) 996-2129</a>
           <a class="cta-button cta-book" href="../book/">Book online</a>
         </div>

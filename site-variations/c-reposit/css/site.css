@@ -23,16 +23,16 @@
   /* theme tokens (warm = reference Night is the default, so the no-JS still is the finished "heat's back" frame) */
   --t-bg: var(--bg-dark);
   --t-text: var(--text-dark);
-  --t-accent: #10100F;
+  --t-accent: #B3A996;
   --t-brand: #ffffff;
   --t-cta-bg: #ffffff;
   --t-cta-fg: #000000;
   --t-track: rgba(210, 198, 171, 0.15);
 }
 html.t-cold {
+  --t-accent: #5F5039;
   --t-bg: var(--bg-light);
   --t-text: var(--text-light);
-  --t-accent: #ffffff;
   --t-brand: #000000;
   --t-cta-bg: #000000;
   --t-cta-fg: #ffffff;
@@ -142,6 +142,13 @@ html.t-cold .ov-back {
   transition: transform 0.3s var(--pull-easing), opacity 0.3s ease !important;
 }
 
+/* feathered grade behind the headline (swap: keeps both headline tones at 3:1 or better over the trees) */
+.hl-grade { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hl-grade .g { position: absolute; inset: 0; }
+.g-cold { opacity: 0; background: radial-gradient(ellipse var(--gw, 600px) var(--gh, 140px) at 50% var(--gy, 200px), rgba(246, 248, 250, 0.74) 0%, rgba(246, 248, 250, 0.68) 65%, rgba(246, 248, 250, 0) 100%); }
+.g-warm { background: radial-gradient(ellipse var(--gw, 600px) var(--gh, 140px) at 50% var(--gy, 200px), rgba(12, 9, 6, 0.55) 0%, rgba(12, 9, 6, 0.45) 65%, rgba(12, 9, 6, 0) 100%); }
+html:not(.live) .hl-grade { display: none; }
+
 /* baked atmospheric strips (reference: 10vh backdrop blur 25px saturate 1.5, masked) */
 .blur-overlay { position: absolute; left: 0; width: 100%; height: 10vh; height: 10svh; z-index: 3; pointer-events: none; overflow: hidden; }
 .blur-overlay-top { top: 0; -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%); mask-image: linear-gradient(to bottom, black 70%, transparent 100%); }
@@ -163,8 +170,7 @@ html.t-cold .ov-back {
   letter-spacing: -1px; color: var(--t-text); opacity: 0.95;
   transition: color 0.5s ease; /* dossier recipe 3b: production version fades with the accent */
 }
-.hero-title .u { display: inline-block; }
-.m-br { display: none; }
+.hero-title .hl-line { display: inline-block; }
 .title-accent { color: var(--t-accent); transition: color 0.5s ease; }
 .rating { font-size: 16px; font-weight: 400; line-height: 1.6; }
 .rating a { color: var(--t-text); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; transition: color 0.5s ease; }
@@ -197,7 +203,7 @@ html.t-cold .film .toggle-btn { color: rgba(62, 52, 36, 0.85); }
 }
 .hero-row { display: flex; align-items: center; justify-content: center; gap: 22px; margin-bottom: 44px; }
 .hero-ctas { display: flex; gap: 10px; justify-content: center; }
-.cue { position: absolute; left: 50%; bottom: 3.5svh; width: 26px; height: 26px; margin-left: -13px; z-index: 6;
+.cue { display: none; /* first screen now carries its own content; the switch staging invites the scroll */ position: absolute; left: 50%; bottom: 3.5svh; width: 26px; height: 26px; margin-left: -13px; z-index: 6;
   fill: none; stroke: var(--t-text); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
 html:not(.live) .cue { display: none; }
 .live .u { opacity: 0; }
@@ -371,7 +377,8 @@ html:not(.live) #tHeater { opacity: 0.3; }
   .hero-row { flex-direction: column; gap: 6px; margin-bottom: 22px; width: 100%; align-items: center; }
   .eyebrow { font-size: 12px; margin-bottom: 10px; }
   .hero-title { font-size: 42px; margin-bottom: 12px; }
-  .m-br { display: inline; }
+  /* phones: two lines ("No heat tonight? / Call Dave.") so the chimney wisp clears the headline */
+  #hl2 { display: none; }
   .rating { font-size: 15px; }
   .theme-toggle { flex-direction: row; width: calc(100% - 40px); max-width: 400px; }
   .toggle-btn { padding: 12px 20px; flex: 1; }
@@ -380,6 +387,13 @@ html:not(.live) #tHeater { opacity: 0.3; }
   .hero-ctas { width: calc(100% - 40px); max-width: 400px; }
   .hero-ctas .cta-button { flex: 1; }
   .cue { bottom: 1.5svh; }
+  /* phones: the rating line sits over the porch, so it gets its own small feathered grade */
+  .g-cold { background:
+    radial-gradient(ellipse var(--rw, 160px) var(--rh, 30px) at 50% var(--ry, 90%), rgba(246, 248, 250, 0.78) 0%, rgba(246, 248, 250, 0.7) 60%, rgba(246, 248, 250, 0) 100%),
+    radial-gradient(ellipse var(--gw, 600px) var(--gh, 140px) at 50% var(--gy, 200px), rgba(246, 248, 250, 0.74) 0%, rgba(246, 248, 250, 0.68) 65%, rgba(246, 248, 250, 0) 100%); }
+  .g-warm { background:
+    radial-gradient(ellipse var(--rw, 160px) var(--rh, 30px) at 50% var(--ry, 90%), rgba(12, 9, 6, 0.6) 0%, rgba(12, 9, 6, 0.5) 60%, rgba(12, 9, 6, 0) 100%),
+    radial-gradient(ellipse var(--gw, 600px) var(--gh, 140px) at 50% var(--gy, 200px), rgba(12, 9, 6, 0.55) 0%, rgba(12, 9, 6, 0.45) 65%, rgba(12, 9, 6, 0) 100%); }
 
 
   .wrap { width: calc(100% - 40px); }

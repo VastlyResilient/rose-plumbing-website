@@ -262,7 +262,8 @@
   var sy = 0;             // smoothed scroll offset inside the film (reference scrub: 1.5)
   var lastP = -1, lastT = 0, raf = 0;
   var par = { x: 0, y: 0, tx: 0, ty: 0 };
-  var lastRise = -1, lastBake = -1, lastGrade = -1;
+  var lastRise = -1, lastBake = -1, lastGrade = -1, lastIntro = -1;
+  var intro = document.getElementById('intro');
   var handoff = false;
 
   function measure() {
@@ -320,6 +321,9 @@
           c.visibility = e >= 1 ? 'hidden' : '';
         }
       }
+      // first-screen info (HVAC rule 1): trade + town + hours + rating at scroll 0, fading as the headline melts
+      var io = Math.round((1 - clamp(m * 2.4)) * 100) / 100;
+      if (io !== lastIntro) { lastIntro = io; intro.style.opacity = io; intro.style.transform = io < 1 ? 'translateY(' + ((1 - io) * -14).toFixed(1) + 'px)' : ''; intro.style.visibility = io <= 0 ? 'hidden' : ''; }
       var gr = Math.round((1 - clamp(m * 1.15)) * 100) / 100;
       if (gr !== lastGrade) { lastGrade = gr; grade.style.opacity = gr; }
       // panel rise (reference: y 100% -> 0, scrub 1.5) and the baked frost fading in

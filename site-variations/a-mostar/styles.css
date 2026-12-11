@@ -40,11 +40,12 @@
   letter-spacing: 0;
 }
 
-/* With JS the first frame is text-free (rule 7): only logo, menu and the header pair show. */
-.live {
-  --title-opacity: 0; --title-y: 160px; --eyebrow-o: 0;
-  --hl-o: 0; --rt-o: 0; --act-o: 0; --act-vis: hidden;
-}
+/* First-screen info is on screen at scroll 0 (HVAC rule 1, supersedes the text-free first frame):
+   only the giant HAMDEN waits for scroll, rising from behind the roof. The header Call/Book hides
+   while the hero pair shows (exactly one pair at a time); without JS only the hero pair exists. */
+.live { --title-opacity: 0; --title-y: 160px; }
+.live .header-actions { opacity: 0; visibility: hidden; }
+html:not(.live) .header-actions { display: none; }
 
 * { box-sizing: border-box; }
 html { min-height: 100%; background: #0b1110; -webkit-text-size-adjust: 100%; }
