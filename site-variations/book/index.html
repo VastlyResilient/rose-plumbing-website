@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../shared/media/rose-mark-640.png">
 <title>Book a visit · Rose Plumbing &amp; Heating (demo)</title>
 <style>
 :root{--ink:#17130f;--paper:#fbf6ee;--line:rgba(23,19,15,.14);--red:#c81414;--navy:#0b3a80;--mute:#6b6258}
@@ -17,7 +18,7 @@ main{max-width:640px;margin:0 auto;padding:32px clamp(16px,5vw,24px) 80px}
 .demo{font-size:14px;color:var(--mute);border-left:3px solid var(--navy);padding:6px 0 6px 12px;margin:0 0 28px}
 .prog{display:flex;gap:6px;margin:0 0 8px}.prog i{flex:1;height:3px;background:var(--line);border-radius:2px}.prog i.on{background:var(--ink)}
 .stepno{font-size:13px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
-h1{font-size:clamp(28px,6vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 20px;font-weight:650}
+.q{font-size:clamp(28px,6vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 20px;font-weight:650}
 .opts{display:grid;gap:8px}
 .opts button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .opts button:hover,.opts button:focus-visible{border-color:var(--ink)}
@@ -43,12 +44,13 @@ footer{max-width:640px;margin:0 auto;padding:0 clamp(16px,5vw,24px) 40px;color:v
   <a class="call" href="tel:+12039962129">Call (203) 996-2129</a>
 </header>
 <main>
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Book a visit with Rose Plumbing &amp; Heating</h1>
   <p class="demo">Booking demo. Online times are connected when the full site is built; nothing here is sent. For anything urgent, call. Rose is open 24 hours, 7 days.</p>
   <div class="prog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
   <section data-step="1">
     <p class="stepno">Step 1 of 5</p>
-    <h1>What needs looking at?</h1>
+    <h2 class="q">What needs looking at?</h2>
     <div class="opts" data-key="need">
       <button type="button" data-v="No heat or a boiler / furnace problem">No heat, boiler or furnace</button>
       <button type="button" data-v="Water heater">No hot water, water heater</button>
@@ -62,7 +64,7 @@ footer{max-width:640px;margin:0 auto;padding:0 clamp(16px,5vw,24px) 40px;color:v
 
   <section data-step="2" hidden>
     <p class="stepno">Step 2 of 5</p>
-    <h1>How soon?</h1>
+    <h2 class="q">How soon?</h2>
     <div class="opts" data-key="when">
       <button type="button" data-v="Right now">Right now <small>water running, no heat in freezing weather</small></button>
       <button type="button" data-v="Today or tomorrow">Today or tomorrow</button>
@@ -77,7 +79,7 @@ footer{max-width:640px;margin:0 auto;padding:0 clamp(16px,5vw,24px) 40px;color:v
 
   <section data-step="3" hidden>
     <p class="stepno">Step 3 of 5</p>
-    <h1>Where is the home?</h1>
+    <h2 class="q">Where is the home?</h2>
     <label for="town">Town</label>
     <input id="town" autocomplete="address-level2" placeholder="Hamden">
     <p style="color:var(--mute);font-size:15px">Rose serves Hamden, New Haven County and towns within about 30 miles.</p>
@@ -85,14 +87,14 @@ footer{max-width:640px;margin:0 auto;padding:0 clamp(16px,5vw,24px) 40px;color:v
 
   <section data-step="4" hidden>
     <p class="stepno">Step 4 of 5</p>
-    <h1>Who should Dave call back?</h1>
+    <h2 class="q">Who should Dave call back?</h2>
     <label for="name">Name</label><input id="name" autocomplete="name">
     <label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel">
   </section>
 
   <section data-step="5" hidden>
     <p class="stepno">Step 5 of 5</p>
-    <h1>Check and send</h1>
+    <h2 class="q">Check and send</h2>
     <dl id="sum"></dl>
     <p class="demo" style="margin:0">This is a demo, so nothing is sent yet. To book now, call <a href="tel:+12039962129">(203) 996-2129</a>.</p>
   </section>
@@ -121,7 +123,7 @@ footer{max-width:640px;margin:0 auto;padding:0 clamp(16px,5vw,24px) 40px;color:v
         var dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=r[0]; dd.textContent=r[1]; d.appendChild(dt); d.appendChild(dd);
       });
     }
-    var h=steps[step-1].querySelector('h1'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); }
+    var h=steps[step-1].querySelector(".q"); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); }
     window.scrollTo(0,0);
   }
   document.querySelectorAll('.opts').forEach(function(g){

@@ -104,6 +104,9 @@ html:not(.live) .pin { position: relative; }
 /* framing: --fy/--fs are set by js/site.js (frameHero) so the chimney and its wisp land below the headline */
 .bg-front, .strip-in { transform: translateY(var(--fy, 0px)) scale(var(--fs, 1.1)) !important; }
 .bg-front .ov, .strip-in .ov { top: calc(-1 * var(--fy, 0px) / var(--fs, 1.1)); }
+/* the top strip stays unshifted: it covers the framing gap (d is capped at its opaque 70%) with the blurred sky */
+.blur-overlay-top .strip-in { transform: scale(var(--fs, 1.1)) !important; }
+.blur-overlay-top .strip-in .ov { top: 0; }
 /* swap: scale from the top edge (reference scales from the centre) so the cape sits lower and the chimney
    clears the headline; the -26px overshoot then shows the blurred back layer under the top strip */
 .bg-front { z-index: 2; transition: transform 0.5s var(--return-easing), opacity 0.5s ease; will-change: transform; }
@@ -361,6 +364,7 @@ html:not(.live) #tHeater { opacity: 0.3; }
   .film { height: 310svh; }
   .hero-bg { transform: scale(1.2); }
   .bg-front, .strip-in { transform: translateY(var(--fy, 0px)) scale(var(--fs, 1.2)) !important; }
+  .blur-overlay-top .strip-in { transform: scale(var(--fs, 1.2)) !important; }
   .bg-back { transform: scale(1.2); }
   .bg-front.pull-down { transform: translateY(calc(20vh + var(--fy, 0px))) scale(var(--fs, 1.2)) !important; }
   .hero-content { padding-top: calc(var(--navh) + 10px); }
