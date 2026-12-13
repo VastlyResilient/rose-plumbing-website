@@ -22,6 +22,10 @@
   --out: cubic-bezier(0, 0, 0.2, 1);
   --pad: clamp(20px, 4.4vw, 64px);
   --sheet-r: 25px;
+  --copper: #B4652F;
+  --ember: #DE7436;
+  --rise: 20px;
+  --rev: 0.75s;
 }
 
 * { box-sizing: border-box; }
@@ -170,7 +174,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .svc__it button i::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform 0.4s var(--ease); }
 .svc__it.on button i { background: var(--tan); }
 .svc__it.on button i::after { transform: translate(-50%, -50%) rotate(0deg); }
-.svc__it p { margin: 0; padding: 0 44px 0 44px; font-size: 16px; line-height: 1.6; color: rgba(50, 28, 4, 0.78); overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.45s var(--ease), opacity 0.3s, padding 0.45s var(--ease); }
+.svc__it p { margin: 0; padding: 0 44px 0 84px; font-size: 16px; line-height: 1.6; color: rgba(50, 28, 4, 0.78); overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.45s var(--ease), opacity 0.3s, padding 0.45s var(--ease); }
 .svc__it.on p { max-height: 120px; opacity: 1; padding-bottom: 22px; }
 
 /* ---------- 6-7. Fixed blurred backdrop ---------- */
@@ -266,10 +270,80 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .ftr__fine p { margin: 0; }
 
 /* ---------- Entrances (only once JS is running) ---------- */
-.js [data-r] { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--out), transform 0.8s var(--out); }
+.js [data-r] { opacity: 0; transform: translateY(var(--rise)); transition: opacity var(--rev) var(--out), transform var(--rev) var(--out); }
 .js [data-r].in { opacity: 1; transform: none; }
-.js .card { opacity: 0; transform: translateY(48px); transition: opacity 0.7s var(--out), transform 0.7s var(--out); }
+.js .card { opacity: 0; transform: translateY(calc(var(--rise) * 1.6)); transition: opacity var(--rev) var(--out), transform var(--rev) var(--out); }
 .js .card.in { opacity: 1; transform: none; }
+
+
+/* ---------- Dec 13 motion pass: HVAC line work in the site's own hand ----------
+   Everything below is one-shot (transitions on a class) or scroll-linked (JS, only while in view).
+   Nothing loops; at rest nothing draws. Content is fully visible without JS (all hidden states sit under .js). */
+
+/* Services: each row carries a hand-drawn trade mark that draws itself stroke by stroke as the list enters */
+.svc__it button .ico { width: 22px; height: 22px; stroke-width: 1.4; color: rgba(50, 28, 4, 0.42); transition: color 0.3s; overflow: visible; }
+.svc__it.on button .ico, .svc__it button:hover .ico { color: var(--copper); }
+.js .svc__list .ico path { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; transition: stroke-dashoffset 0.9s var(--out); transition-delay: calc(0.25s + var(--i, 0) * 0.08s + var(--k, 0) * 0.14s); }
+.js .svc__list.in .ico path { stroke-dashoffset: 0; }
+
+/* Copper pipe run: the dot-line-dot rules are laid like a pipe between two joints, a copper sheen passing once */
+.rule b { position: relative; overflow: hidden; }
+.rule b::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(180, 101, 47, 0) 0%, var(--copper) 70%, #E39A62 100%); transform: scaleX(0); transform-origin: left; opacity: 0; }
+.js .rule i { transform: scale(0); transition: transform 0.5s var(--out); }
+.js .rule b { transform: scaleX(0); transform-origin: left; transition: transform 1s var(--out) 0.15s; }
+.js .rule i:last-child { transition-delay: 1s; }
+.js .rule.in i, .js .rule.in b { transform: none; }
+.js .rule.in b::after { animation: copperRun 1.7s var(--out) 0.2s 1 both; }
+@keyframes copperRun { 0% { transform: scaleX(0); opacity: 0.9; } 55% { transform: scaleX(1); opacity: 0.9; } 100% { transform: scaleX(1); opacity: 0; } }
+
+/* Pain stage: frost on the window edges, melting as you read down to "Then you call Dave." while warmth rises */
+.pain__warm { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 55% 60% at 0% 62%, rgba(214, 110, 48, 0.34) 0%, rgba(214, 110, 48, 0.12) 50%, rgba(214, 110, 48, 0) 80%); }
+.frost { position: absolute; width: 320px; height: auto; pointer-events: none; overflow: visible; fill: none; stroke: rgba(255, 255, 255, 0.5); stroke-width: 0.9; stroke-linecap: round; transform-origin: 0 0; }
+.frost--tl { top: 0; left: 0; }
+.frost--br { right: 0; bottom: 0; transform-origin: 100% 100%; }
+.frost__haze { stroke: none; }
+
+/* Figures: a thermostat whose needle turns from cold to warm as the figures arrive */
+.fig__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.dial { width: 132px; height: 132px; flex: none; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.dial__rim { stroke: rgba(255, 255, 255, 0.16); stroke-width: 1; }
+.dial__track { stroke: rgba(255, 255, 255, 0.2); stroke-width: 2; }
+.dial__warm { stroke: var(--ember); stroke-width: 2.5; stroke-dasharray: 1 2; stroke-dashoffset: 0.3; }
+.dial__ticks { stroke: rgba(255, 255, 255, 0.42); stroke-width: 1; }
+.dial__cold { stroke: rgba(214, 228, 240, 0.7); stroke-width: 1; }
+.dial__hot { stroke: var(--ember); stroke-width: 1; }
+.dial__needle path { stroke: #fff; stroke-width: 2; }
+.dial__needle circle { fill: var(--ember); stroke: none; }
+.dial__needle { transform-box: view-box; transform-origin: 60px 60px; transform: rotate(54deg); }
+.js .dial__warm { stroke-dashoffset: 1.01; transition: stroke-dashoffset 1.6s cubic-bezier(0.33, 0, 0.2, 1) 0.35s; }
+.js .dial__needle { transform: rotate(-135deg); transition: transform 1.8s cubic-bezier(0.34, 0, 0.18, 1) 0.3s; }
+.js .dial__hot { opacity: 0.25; transition: opacity 0.8s ease 1.5s; }
+.js .dial.in .dial__warm { stroke-dashoffset: 0.3; }
+.js .dial.in .dial__needle { transform: rotate(54deg); }
+.js .dial.in .dial__hot { opacity: 1; }
+
+/* Price: a cast-iron radiator whose fins warm from the valve end as it crosses the screen */
+.rad__wrap { margin-bottom: 36px; }
+.rad { width: 196px; height: auto; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.rad__cool { stroke: rgba(50, 28, 4, 0.38); stroke-width: 1.4; }
+.rad__hot .fin { stroke: var(--ember); stroke-width: 1.6; fill: rgba(222, 116, 54, 0.2); opacity: 0; }
+.rad__pipe { stroke: var(--copper); stroke-width: 1.6; }
+
+/* Photo sheets drift a few per cent against the scroll (scale covers the travel) */
+.js .pain .ph, .js .quote .ph, .js .area .ph { transform: scale(1.08); }
+
+/* Reduce Motion: the same moments, gentler and shorter */
+@media (prefers-reduced-motion: reduce) {
+  :root { --rise: 8px; --rev: 0.45s; }
+  .js .svc__list .ico path { transition-duration: 0.5s; transition-delay: calc(0.1s + var(--i, 0) * 0.04s); }
+  .js .rule b { transition-duration: 0.5s; }
+  .js .rule i:last-child { transition-delay: 0.5s; }
+  .js .rule.in b::after { animation-duration: 0.9s; }
+  .js .dial__warm { transition-duration: 0.8s; transition-delay: 0.1s; }
+  .js .dial__needle { transition-duration: 0.9s; transition-delay: 0.1s; }
+  .js .dial__hot { transition-delay: 0.7s; }
+}
 
 /* ---------- Responsive (the reference's own breakpoints) ---------- */
 @media (max-width: 1279px) {
@@ -288,6 +362,12 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 }
 @media (max-width: 767px) {
   .hero__h { font-size: 44px; line-height: 1.08; letter-spacing: -1.2px; }
+  .svc__it button .ico { width: 19px; height: 19px; }
+  .frost { width: 190px; }
+  .dial { width: 64px; height: 64px; }
+  .fig__head { flex-direction: column-reverse; align-items: flex-start; gap: 20px; }
+  .rad { width: 150px; }
+  .rad__wrap { margin-bottom: 28px; }
   .hero__in { padding-bottom: calc(48px + var(--sheet-r)); }
   .hero__eye { font-size: 13px; margin-bottom: 16px; }
   .hero__rate { margin-top: 24px; font-size: 15px; }
@@ -312,8 +392,8 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
   .svc { padding: 104px 20px; }
   .svc__head { margin-bottom: 32px; }
   .svc__grid { gap: 24px; }
-  .svc__it button { font-size: 18px; padding: 14px 2px; gap: 14px; }
-  .svc__it p { padding-left: 38px; padding-right: 8px; font-size: 15px; }
+  .svc__it button { font-size: 17px; padding: 14px 2px; gap: 10px; }
+  .svc__it p { padding-left: 63px; padding-right: 8px; font-size: 15px; }
   .fig { padding: 120px 20px 32px; }
   .figs { margin-top: 44px; }
   .figs b { font-size: 60px; letter-spacing: -1.8px; }

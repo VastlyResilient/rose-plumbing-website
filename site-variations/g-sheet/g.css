@@ -275,6 +275,70 @@ main.sheet > section + section{border-top:var(--hair) solid var(--ink)}
 .js .hero .lift{opacity:1;transform:none;transition:none}
 .js .hero .lift.in{opacity:1}
 
+/* ---------- Dec 13 motion pass: the sheet fills in like a work order (only while .gm, set by g.js) ---------- */
+:root{--lift:6px;--m:1}
+/* WIPE: head cells draw across, left to right */
+.gm .wipe{clip-path:inset(0 100% 0 0);transition:clip-path calc(.8s * var(--m)) var(--e-wipe);transition-delay:inherit}
+.gm .wipe.in{clip-path:inset(0)}
+/* FILL: rows settle in top to bottom */
+.gm .fill{opacity:0;transform:translateY(var(--lift));transition:opacity calc(.5s * var(--m)) var(--e-settle),transform calc(.5s * var(--m)) var(--e-settle);transition-delay:inherit}
+.gm .fill.in{opacity:1;transform:none}
+/* RULE: each row's hairline is drawn once the row is filled */
+.gm .rule{position:relative;border-bottom-color:transparent}
+.gm .rule::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--hair) * -1);height:var(--hair);background:var(--ink);pointer-events:none;
+  transform:scaleX(0);transform-origin:0 50%;transition:transform calc(.7s * var(--m)) var(--e-wipe) calc(var(--d, 0ms) + 120ms)}
+.gm .rule.in::after{transform:none}
+
+/* services: each kind of work as a schematic symbol, plotted stroke by stroke as its row fills */
+.svc__list button{grid-template-columns:3rem 1fr 2rem}
+.sym{width:1.85rem;height:1.85rem;align-self:center;justify-self:end;fill:none;stroke:var(--ink-muted);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.svc__list button.on .sym{stroke:var(--ink)}
+.gm .sym path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset calc(.6s * var(--m)) var(--e-settle) calc(var(--d, 0ms) + 180ms)}
+.gm .sym path:nth-child(2){transition-delay:calc(var(--d, 0ms) + 330ms)}
+.gm .sym path:nth-child(3){transition-delay:calc(var(--d, 0ms) + 470ms)}
+.gm .sym path:nth-child(4){transition-delay:calc(var(--d, 0ms) + 580ms)}
+.gm .svc__list li.in .sym path{stroke-dashoffset:0}
+.sym{transition:stroke .2s ease}
+
+/* figures: a pressure gauge on the sheet; its needle settles into the normal band */
+.fig{position:relative}
+.gauge{position:absolute;right:var(--pad-x);top:2.3rem;width:4.4rem;height:auto;fill:none;stroke:var(--ink);stroke-width:1;stroke-linecap:round;overflow:visible}
+.gauge__ticks{stroke-width:1}
+.gauge__band{stroke:var(--rose);stroke-width:2.4;stroke-linecap:butt;opacity:.7}
+.gauge__pipe{stroke-width:1}
+.gauge__needle{transform-origin:28px 25px;transform:rotate(8deg)}
+.gauge__needle path{stroke-width:1.35}
+.gauge__hub{fill:var(--ink)}
+.gm .gauge .gauge__face,.gm .gauge .gauge__ticks,.gm .gauge .gauge__pipe{stroke-dasharray:1;stroke-dashoffset:1}
+.gm .gauge .gauge__face,.gm .gauge .gauge__ticks,.gm .gauge .gauge__pipe{transition:stroke-dashoffset calc(1s * var(--m)) var(--e-settle) calc(100ms * var(--m))}
+.gm .gauge .gauge__ticks{transition-delay:calc(380ms * var(--m))}
+.gm .gauge.in .gauge__face,.gm .gauge.in .gauge__ticks,.gm .gauge.in .gauge__pipe{stroke-dashoffset:0}
+.gm .gauge{opacity:0;transition:opacity calc(.4s * var(--m)) var(--e-settle)}
+.gm .gauge.in{opacity:1}
+.gm .gauge .gauge__band{opacity:0;transition:opacity .5s var(--e-settle) calc(700ms * var(--m))}
+.gm .gauge.in .gauge__band{opacity:.7}
+.gm .gauge__needle{transform:rotate(-135deg)}
+.gm .gauge.in .gauge__needle{animation:g-needle calc(1.4s * var(--m)) cubic-bezier(.3,.7,.3,1) calc(250ms * var(--m)) both}
+@keyframes g-needle{0%{transform:rotate(-135deg)}58%{transform:rotate(22deg)}80%{transform:rotate(4deg)}100%{transform:rotate(8deg)}}
+
+/* visit: each step's box is drawn, then ticked with a pencil stroke */
+.rn{flex-direction:column;align-items:center;justify-content:flex-start;gap:.7rem}
+.tick{width:1.25rem;height:1.25rem;fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.tick__box{stroke-width:1.1}
+.tick__mark{stroke:#222220;stroke-width:2.1}
+.gm .tick path{stroke-dasharray:1;stroke-dashoffset:1}
+.gm .tick__box{transition:stroke-dashoffset calc(.5s * var(--m)) var(--e-settle) calc(var(--d, 0ms) + 150ms)}
+.gm .tick__mark{transition:stroke-dashoffset calc(.42s * var(--m)) cubic-bezier(.5,0,.2,1) calc(var(--d, 0ms) + 620ms * var(--m))}
+.gm .steps li.in .tick path{stroke-dashoffset:0}
+
+/* proof: a check stamp is pressed beside the mark, with a small settle */
+.stamp{position:absolute;right:-5rem;bottom:-1.6rem;width:4.4rem;height:4.4rem;fill:none;stroke:var(--rose);stroke-width:1.3;opacity:.82;transform:rotate(-11deg);mix-blend-mode:multiply;pointer-events:none}
+.stamp__dots{stroke-dasharray:.9 2.1;stroke-width:1.6}
+.stamp__check{stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gm .stamp{opacity:0}
+.gm .proof.in .stamp{animation:g-stamp calc(.6s * var(--m)) cubic-bezier(.2,.8,.3,1) calc(950ms * var(--m)) both}
+@keyframes g-stamp{0%{opacity:0;transform:rotate(-11deg) scale(1.4)}55%{opacity:.9;transform:rotate(-11deg) scale(.965)}100%{opacity:.82;transform:rotate(-11deg) scale(1)}}
+
 /* ---------- tablet ---------- */
 @media (max-width:1100px){
   .nav{display:none}
@@ -376,7 +440,30 @@ main.sheet > section + section{border-top:var(--hair) solid var(--ink)}
   .bottom-bar{flex-direction:column;align-items:flex-start;gap:.15rem;font-size:.8125rem}
 }
 
-@media (prefers-reduced-motion:reduce){
-  .js .stripe::before,.js .rise>span,.js .num>span,.js .lift,.js .ink,.js .develop{transition:none !important;clip-path:none !important;opacity:1 !important;transform:none !important}
-  .crop::before,.crop::after,.svc__frame picture,.pain__plate .warm,.said__q .w,.hdr__act{transition:none !important}
+@media (max-width:760px){
+  .svc__list button{grid-template-columns:2.4rem 1fr 1.8rem}
+  .sym{width:1.6rem;height:1.6rem}
+  .fig__h{padding-top:5.2rem}
+  .gauge{right:auto;left:50%;top:1.1rem;width:3.3rem;margin-left:-1.65rem}
+  .rn{gap:.55rem}
+  .tick{width:1rem;height:1rem}
+  .stamp{right:-3.9rem;bottom:-1.4rem;width:3.6rem;height:3.6rem}
 }
+
+@media (prefers-reduced-motion:reduce){
+  /* Reduce Motion: the same entrances, gentler: about half the time and ~2px of travel; nothing slides through a mask */
+  :root{--lift:2px;--m:.5}
+  .js .stripe::before{transition-duration:.4s}
+  .js .rise>span,.js .num>span{transform:translateY(.1em);opacity:0;transition:transform .4s var(--e-settle),opacity .4s var(--e-settle)}
+  .js .rise.in>span,.js .num.in>span{transform:none;opacity:1}
+  .js .lift{transform:translateY(2px);transition-duration:.32s}
+  .js .ink{transition-duration:.3s}
+  .js .develop{clip-path:inset(4% 0 0 0);transition-duration:.55s}
+  .crop::before,.crop::after{transition-duration:.45s}
+  .js .proof:not(.in) .crop::before,.js .proof:not(.in) .crop::after{inset:-.4rem}
+  .svc__frame picture,.pain__plate .warm{transition-duration:.3s}
+  .gm .gauge.in .gauge__needle{animation-name:g-needle-rm}
+  .gm .proof.in .stamp{animation-name:g-stamp-rm}
+}
+@keyframes g-needle-rm{0%{transform:rotate(-24deg)}100%{transform:rotate(8deg)}}
+@keyframes g-stamp-rm{0%{opacity:0;transform:rotate(-11deg) scale(1.05)}100%{opacity:.82;transform:rotate(-11deg) scale(1)}}

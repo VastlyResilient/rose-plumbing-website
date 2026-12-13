@@ -139,7 +139,7 @@
 
   /* ---------- Entrances ---------- */
   function reveal() {
-    var els = document.querySelectorAll('[data-r], .card, #qLogo');
+    var els = document.querySelectorAll('[data-r], .card, #qLogo, .rule, #svcList');
     if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
     var ro = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
@@ -154,7 +154,7 @@
     // small stagger for siblings that enter together
     els.forEach(function (el) {
       var sib = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
-      if (el.closest('.woes, .figs, .faq__list')) el.style.transitionDelay = Math.min(sib * 0.08, 0.4) + 's';
+      if (el.closest('.woes, .figs, .faq__list, .svc__list, .ftr__facts')) el.style.transitionDelay = Math.min(sib * 0.08, 0.4) + 's';
       ro.observe(el);
     });
   }
@@ -244,6 +244,93 @@
     });
   }
 
-  function start() { seasonal(); reveal(); words(); services(); visit(); }
+  /* ---------- Dec 13 motion pass: scroll-linked HVAC moments ----------
+     One passive scroll listener, one rAF per scrolled frame, and only for pieces that are on screen (IntersectionObserver).
+     No scrolling = no work. */
+  function motion() {
+    // service marks: number the rows and each stroke so they draw in sequence (after season.js has ordered the list)
+    document.querySelectorAll('#svcList .svc__it').forEach(function (it, i) {
+      it.querySelectorAll('.ico path').forEach(function (pth, k) { pth.style.setProperty('--i', i); pth.style.setProperty('--k', k); });
+    });
+    var dial = document.getElementById('dial'), figs = document.querySelector('.figs');
+    if (!('IntersectionObserver' in window)) { if (dial) dial.classList.add('in'); return; }
+    // thermostat turns toward warm as the figures themselves arrive
+    if (dial && figs) {
+      var dio = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { dial.classList.add('in'); dio.disconnect(); }
+      }, { threshold: 0.25 });
+      dio.observe(figs);
+    }
+    var items = [], live = 0, pend = 0;
+    function run() {
+      pend = 0;
+      var vh = innerHeight;
+      for (var i = 0; i < items.length; i++) if (items[i].on) items[i].fn(vh);
+    }
+    function req() { if (!pend) pend = requestAnimationFrame(run); }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var it = e.target._mo;
+        if (it.on !== e.isIntersecting) live += e.isIntersecting ? 1 : -1;
+        it.on = e.isIntersecting;
+        if (it.on) req();
+      });
+    }, { rootMargin: '15% 0px' });
+    function add(el, fn) { if (!el) return; var it = { on: false, fn: fn }; el._mo = it; items.push(it); io.observe(el); }
+    addEventListener('scroll', function () { if (live) req(); }, { passive: true });
+    addEventListener('resize', req);
+    var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+
+    // photo sheets drift a few per cent against the scroll
+    var amp = reduce ? 0.015 : 0.04;
+    document.querySelectorAll('.pain, .quote, .area').forEach(function (sec) {
+      var ph = sec.querySelector('.ph'), last = '';
+      add(sec, function (vh) {
+        var r = sec.getBoundingClientRect();
+        var k = (r.top + r.height / 2 - vh / 2) / (vh + r.height); // -0.5 .. 0.5 across the pass
+        var y = (k * amp * r.height).toFixed(1);
+        if (y !== last) { last = y; ph.style.transform = 'translate3d(0,' + y + 'px,0) scale(1.08)'; }
+      });
+    });
+
+    // frost melts as "Then you call Dave." rises into view; warmth comes up from the low corner
+    var pain = document.querySelector('.pain');
+    if (pain) {
+      var turn = pain.querySelector('.turn'), warm = pain.querySelector('.pain__warm');
+      var xs = [].slice.call(pain.querySelectorAll('.frost .x')).map(function (g) { return { g: g, t: +g.getAttribute('data-t'), o: -1 }; });
+      var fr = pain.querySelectorAll('.frost'), lastM = -1;
+      add(pain, function (vh) {
+        var m = clamp((vh * 0.85 - turn.getBoundingClientRect().top) / (vh * 0.45));
+        m = Math.round(m * 200) / 200;
+        if (m === lastM) return;
+        lastM = m;
+        xs.forEach(function (x) {
+          var o = 1 - clamp((m - x.t * 0.6) / 0.4);
+          o = Math.round(o * 100) / 100;
+          if (o !== x.o) { x.o = o; x.g.style.opacity = o; }
+        });
+        var s = (1 - m * (reduce ? 0.03 : 0.08)).toFixed(3);
+        for (var i = 0; i < fr.length; i++) fr[i].style.transform = 'scale(' + s + ')';
+        warm.style.opacity = (m * 0.95).toFixed(3);
+      });
+    }
+
+    // radiator fins warm one after another from the valve end as it crosses the screen (reverses on the way back)
+    var rad = document.getElementById('rad');
+    if (rad) {
+      var fins = rad.querySelectorAll('.fin'), fo = [];
+      add(rad, function (vh) {
+        var r = rad.getBoundingClientRect();
+        var p = clamp((vh * 0.92 - r.top) / (vh * 0.5));
+        for (var i = 0; i < fins.length; i++) {
+          var a = i / fins.length * 0.55;
+          var o = Math.round(clamp((p - a) / 0.45) * 100) / 100;
+          if (o !== fo[i]) { fo[i] = o; fins[i].style.opacity = o; }
+        }
+      });
+    }
+  }
+
+  function start() { seasonal(); reveal(); words(); services(); visit(); motion(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

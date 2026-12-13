@@ -321,7 +321,93 @@ ol,ul{list-style:none}
 .ftr__fine{margin-top:48px;font-size:12px;color:var(--mute)}
 @media (max-width:767px){.ftr{padding:48px 0 32px}.ftr__cols{grid-template-columns:1fr;gap:18px;margin-top:36px}}
 
+/* ================= Dec 13 motion pass: the boiler room comes to life =================
+   Every effect is one-shot (transition, or a finite keyframe) or scroll-linked; nothing loops, nothing draws at rest.
+   Hidden start states only apply to elements JS has marked, so the page reads fully if JS fails. */
+
+/* cinematic text reveal: rise + brief soft-focus on small text, plain rise on larger blocks */
+.js [data-rv]{opacity:0;transform:translateY(16px)}
+.js [data-rv="b"]{filter:blur(5px)}
+.js [data-rv].in{opacity:1;transform:none;filter:none;transition:opacity .8s var(--ease),transform .8s var(--ease),filter .7s var(--ease);transition-delay:calc(var(--d,0)*70ms)}
+
+/* letterbox wipe: two black bars part like a cinema screen opening (transform only) */
+.lb{position:absolute;left:0;right:0;height:50.5%;background:#000;z-index:3;pointer-events:none;transition:transform 1s cubic-bezier(.65,0,.25,1)}
+.lb--t{top:0;transform-origin:50% 0}.lb--b{bottom:0;transform-origin:50% 100%}
+.lbx.in .lb{transform:scaleY(0)}
+
+/* parallax photos get a little headroom; JS moves them a few % */
+.px{will-change:transform}
+
+/* services: line icons draw in with their row, the chosen row's icon is lit ember */
+.svc__list .ico{width:18px;height:18px;margin-left:auto;flex:none;align-self:center;color:var(--mute);fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;transition:color .3s}
+.svc__list li.on .ico,.svc__list button:hover .ico{color:var(--ember)}
+.js .svc__list li[data-rv] .ico path{stroke-dasharray:1 1;stroke-dashoffset:1}
+.js .svc__list li.in .ico path{stroke-dashoffset:0;transition:stroke-dashoffset .9s var(--ease);transition-delay:calc(var(--d,0)*70ms + .25s)}
+.js .svc__list li.in .ico path:nth-child(2){transition-delay:calc(var(--d,0)*70ms + .4s)}
+.js .svc__list li.in .ico path:nth-child(3){transition-delay:calc(var(--d,0)*70ms + .55s)}
+@media (max-width:767px){.svc__list button{gap:12px}.svc__list .ico{width:16px;height:16px}}
+
+/* pain screen: frost in the corners, receding as the house warms (opacity/scale set by JS on scroll) */
+.frost{position:absolute;width:clamp(140px,22vw,300px);aspect-ratio:1;pointer-events:none;z-index:1;will-change:opacity,transform}
+.frost svg{width:100%;height:100%;display:block}
+.frost--tl{top:0;left:0;transform-origin:0 0}
+.frost--tr{top:0;right:0;transform-origin:100% 0}
+.frost--br{bottom:0;right:0;transform-origin:100% 100%}
+.pain__in{z-index:2}
+
+/* the pilot light: blue core strikes, the warm flame rises, one small settle, then still */
+.pilot{display:inline-block;height:.6em;width:.375em;margin-right:.2em;vertical-align:-.02em;overflow:visible}
+.pilot path,.pilot circle{transform-box:fill-box}
+.pilot__c{transform-origin:50% 100%}
+.pilot__o{transform-origin:50% 100%}
+.pilot__glow{transform-origin:50% 50%}
+.pj .pilot__c{transform:scale(0)}
+.pj .pilot__o{opacity:0;transform:scale(.5,0)}
+.pj .pilot__glow{opacity:0;transform:scale(.4)}
+.pj .pilot.lit .pilot__c{transform:none;transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+.pj .pilot.lit .pilot__o{opacity:1;transform:none;transition:opacity .5s .22s,transform .8s .22s var(--ease);animation:plSettle .9s 1s steps(14) 1 both}
+.pj .pilot.lit .pilot__glow{opacity:1;transform:none;transition:opacity .9s .3s,transform 1.1s .3s var(--ease)}
+@keyframes plSettle{0%{transform:none}25%{transform:scale(.96,1.06)}50%{transform:scale(1.03,.95)}75%{transform:scale(.99,1.02)}100%{transform:none}}
+
+/* figures: a pressure/temperature gauge whose needle sweeps from cold into the normal band */
+.cell--gauge .gauge{position:absolute;top:22px;left:22px;width:64px;height:64px;fill:none;stroke-linecap:round}
+.gauge__arc{stroke:rgba(225,224,204,.32);stroke-width:1.2}
+.gauge__cold{stroke:#8fb0c4;stroke-width:2;opacity:.7}
+.gauge__ok{stroke:var(--ember);stroke-width:2}
+.gauge__tk{stroke:rgba(225,224,204,.45);stroke-width:1}
+.gauge__n{transform-origin:32px 34px;transform:rotate(22deg)}
+.gauge__n path{stroke:var(--cream);stroke-width:1.4}
+.gauge circle{fill:var(--cream)}
+.js .cell--gauge .gauge__arc,.js .cell--gauge .gauge__cold,.js .cell--gauge .gauge__ok{stroke-dasharray:1 1;stroke-dashoffset:1}
+.js .cell--gauge .gauge__n{transform:rotate(-128deg)}
+.js .cell--gauge.in .gauge__arc{stroke-dashoffset:0;transition:stroke-dashoffset .9s var(--ease) .3s}
+.js .cell--gauge.in .gauge__cold,.js .cell--gauge.in .gauge__ok{stroke-dashoffset:0;transition:stroke-dashoffset .6s var(--ease) .6s}
+.js .cell--gauge.in .gauge__n{transform:rotate(22deg);transition:transform 1.2s cubic-bezier(.3,1.32,.45,1) .7s}
+@media (max-width:767px){.cell--gauge .gauge{top:auto;left:auto;right:18px;bottom:18px;width:52px;height:52px}}
+
+/* the visit rule becomes a copper pipe; a warm glow travels along it with scroll and lights each step */
+.steps::before{background:#c48a5c;opacity:.55}
+.steps.flow::after{content:"";position:absolute;left:0;top:-1px;width:22%;height:3px;border-radius:3px;pointer-events:none;will-change:transform,opacity;
+  background:linear-gradient(90deg,rgba(243,201,140,0),#f3c98c 70%,rgba(243,201,140,0));box-shadow:0 0 10px rgba(231,163,90,.45);
+  opacity:var(--fo,0);transform:translateX(calc(var(--flow,0)*354.5%))}
+.steps.flow li::before{opacity:.35;transform:scale(.7);transition:opacity .5s,transform .6s var(--ease),box-shadow .6s}
+.steps.flow li.lit::before{opacity:1;transform:none;box-shadow:0 0 12px rgba(231,163,90,.55)}
+@media (max-width:899px){
+  .steps.flow::after{left:-1px;top:6px;width:3px;height:22%;background:linear-gradient(180deg,rgba(243,201,140,0),#f3c98c 70%,rgba(243,201,140,0));transform:translateY(calc(var(--flow,0)*354.5%))}
+}
+
 @media (prefers-reduced-motion:reduce){
-  .js .pull .w,.js [data-h],.js .cell,.js .steps li,.js .rv__cols figure,.js .feat__logo,.js .wm__w{transition-duration:.01s!important;transition-delay:0s!important}
-  .js .fig .dg>span,.js .steps::before{transition-duration:.01s!important;transition-delay:0s!important}
+  /* gentler, not gone: shorter, smaller travel, no soft-focus, no overshoot */
+  .js .pull .w,.js [data-h],.js .cell,.js .steps li,.js .rv__cols figure,.js .feat__logo,.js .wm__w{transition-duration:.4s!important;transition-delay:0s!important}
+  .js .pull .w,.js [data-h],.js .steps li,.js .rv__cols figure{transform:translateY(6px)}
+  .js .pull.in .w,.js .go [data-h],.js .steps.in li,.js .rv__cols figure.in{transform:none}
+  .js .fig .dg>span,.js .steps::before{transition-duration:.4s!important;transition-delay:0s!important}
+  .js [data-rv]{transform:translateY(6px)}
+  .js [data-rv="b"]{filter:none}
+  .js [data-rv].in{transition-duration:.45s;transition-delay:calc(var(--d,0)*35ms)}
+  .lb{transition-duration:.5s}
+  .js .svc__list li.in .ico path{transition-duration:.5s}
+  .js .cell--gauge.in .gauge__n{transition:transform .7s var(--ease) .3s}
+  .js .cell--gauge.in .gauge__arc,.js .cell--gauge.in .gauge__cold,.js .cell--gauge.in .gauge__ok{transition-duration:.5s;transition-delay:.1s}
+  .pj .pilot.lit .pilot__o{animation:none;transition-duration:.4s}
 }

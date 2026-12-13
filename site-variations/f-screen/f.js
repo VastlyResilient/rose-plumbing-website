@@ -165,6 +165,41 @@
     painWarm.style.opacity = q.toFixed(3);
     painThen.style.opacity = q.toFixed(3);
     painThen.style.transform = 'translateY(' + ((1 - q) * 16).toFixed(1) + 'px)';
+    // frost recedes from the corners as the house warms (motion pass)
+    var fr = Math.round((1 - clamp((p - 0.5) / 0.45, 0, 1)) * 50) / 50;
+    if (fr !== frostLast) {
+      frostLast = fr;
+      frosts.forEach(function (f) { f.style.opacity = (fr * 0.9).toFixed(2); f.style.transform = 'scale(' + (0.82 + 0.18 * fr).toFixed(3) + ')'; });
+    }
+    if (pilot && q > 0.9 && !pilot.classList.contains('lit')) pilot.classList.add('lit');
+  }
+
+  /* frost: fine ice-fern line work grown from three corners of the cold screen (decorative, built here so no-JS stays clean) */
+  var frosts = [], frostLast = -1, pilot = d.querySelector('.pilot');
+  if (painS) {
+    d.querySelector('.pain').classList.add('pj');
+    var S = 300, seed = 11, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    var fern = function () {
+      var dd = '';
+      for (var k = 0; k < 11; k++) {
+        var a = (k + 0.5) / 11 * Math.PI / 2 + (rnd() - 0.5) * 0.12, L = S * (0.22 + 0.5 * rnd() * rnd() + 0.12 * rnd());
+        var ca = Math.cos(a), sa = Math.sin(a);
+        dd += 'M0 0L' + (L * ca).toFixed(1) + ' ' + (L * sa).toFixed(1);
+        for (var t = 8 + rnd() * 6; t < L - 6; t += 7 + rnd() * 5) {
+          var bl = (L - t) * (0.16 + 0.12 * rnd()), x = t * ca, y = t * sa;
+          [0.95, -0.95].forEach(function (o) { dd += 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'l' + (bl * Math.cos(a + o)).toFixed(1) + ' ' + (bl * Math.sin(a + o)).toFixed(1); });
+        }
+      }
+      return dd;
+    };
+    var NS = 'http://www.w3.org/2000/svg';
+    [['tl', ''], ['tr', 'translate(' + S + ' 0) scale(-1 1)'], ['br', 'translate(' + S + ' ' + S + ') scale(-1 -1)']].forEach(function (c) {
+      var box = d.createElement('div'); box.className = 'frost frost--' + c[0]; box.setAttribute('aria-hidden', 'true');
+      box.innerHTML = '<svg viewBox="0 0 ' + S + ' ' + S + '" xmlns="' + NS + '"><defs><radialGradient id="fh' + c[0] + '" cx="0" cy="0" r="1"><stop offset="0" stop-color="#dbe7ee" stop-opacity=".3"/><stop offset=".6" stop-color="#dbe7ee" stop-opacity=".06"/><stop offset="1" stop-color="#dbe7ee" stop-opacity="0"/></radialGradient></defs>' +
+        '<g transform="' + c[1] + '"><rect width="' + S + '" height="' + S + '" fill="url(#fh' + c[0] + ')"/><path d="' + fern() + '" fill="none" stroke="rgba(232,241,246,.72)" stroke-width=".9" stroke-linecap="round"/></g></svg>';
+      painS.insertBefore(box, d.querySelector('.pain__in'));
+      frosts.push(box);
+    });
   }
 
   // one review: words brighten as you read down
@@ -175,6 +210,37 @@
     for (var i = 0; i < N; i++) saidW[i].style.opacity = (0.18 + 0.82 * clamp((p - i / N + 0.06) / 0.12, 0, 1)).toFixed(2);
   }
 
+  /* light parallax on the photos: a few % inside their frames, only while on screen */
+  var AMP = RM ? 1.5 : 3;
+  var par = $$('.pain__img img, .feat__img img, .area__img img, .cell--pic img').map(function (im) {
+    im.classList.add('px'); return { im: im, box: im.closest('.screen, .area__img, .cell'), last: '' };
+  });
+  function upPar() {
+    for (var i = 0; i < par.length; i++) {
+      var o = par[i], r = o.box.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) continue;
+      var t = clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2), -1, 1), v = (t * AMP).toFixed(2);
+      if (v !== o.last) { o.last = v; o.im.style.transform = 'translate3d(0,' + v + '%,0) scale(1.075)'; }
+    }
+  }
+
+  /* the visit rule as a copper pipe: warm light travels along it with scroll and lights each step's dot */
+  var stepsEl = d.querySelector('.steps'), stepLis = $$('.steps li'), dotAt = [], flowLast = -1;
+  function measureSteps() {
+    if (!stepsEl) return;
+    var vert = w.innerWidth < 900, W = vert ? stepsEl.offsetHeight : stepsEl.offsetWidth;
+    dotAt = stepLis.map(function (li) { return (vert ? li.offsetTop : li.offsetLeft) / W; });
+  }
+  if (stepsEl) { stepsEl.classList.add('flow'); measureSteps(); w.addEventListener('resize', measureSteps); }
+  function upFlow() {
+    var r = stepsEl.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return;
+    var f = Math.round(clamp((vh * 0.82 - r.top) / (vh * 0.5), 0, 1) * 200) / 200;
+    if (f === flowLast) return; flowLast = f;
+    stepsEl.style.setProperty('--flow', f);
+    stepsEl.style.setProperty('--fo', (clamp(f / 0.08, 0, 1) * clamp((1 - f) / 0.18, 0, 1)).toFixed(2));
+    var lead = 0.2 + f * 0.8;
+    stepLis.forEach(function (li, i) { li.classList.toggle('lit', lead > dotAt[i] + 0.02 || f >= 1); });
+  }
+
   var ticking = false;
   function frame() {
     ticking = false;
@@ -182,6 +248,8 @@
     if (rv) upReveal();
     if (painS) upPain();
     if (saidQ) upSaid();
+    upPar();
+    if (stepsEl) upFlow();
   }
   w.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
   w.addEventListener('resize', function () { vh = w.innerHeight; frame(); });
@@ -219,6 +287,25 @@
   onView($$('.steps'), { rootMargin: '0px 0px -15% 0px' }, function (el) { el.classList.add('in'); });
   onView($$('.rv__cols figure'), { rootMargin: '0px 0px -8% 0px' }, function (el) { el.classList.add('in'); });
   onView($$('.feat'), { threshold: 0.35 }, function (el) { el.classList.add('in'); });
+
+  /* ---------------- motion pass: quiet cinematic reveals for everything that had none ---------------- */
+  // [selector, soft-focus?] ; siblings that enter together get a small stagger
+  [['.intro .label', 1], ['.intro__acts', 0], ['.trust li', 1], ['.said figcaption', 1], ['.svc__list li', 0],
+   ['.price .label', 1], ['.price__l', 0], ['.feat__q figcaption', 1], ['.rv__top .tlink', 1],
+   ['.area .label', 1], ['.area__l', 0], ['.area__s', 1], ['.faq details', 0],
+   ['.ftr__top > *', 0], ['.ftr__cols p', 1], ['.ftr__fine', 1]].forEach(function (g) {
+    $$(g[0]).forEach(function (el, i) { el.setAttribute('data-rv', g[1] ? 'b' : ''); el.style.setProperty('--d', Math.min(i, 7)); });
+  });
+  onView($$('[data-rv]'), { rootMargin: '0px 0px -4% 0px' }, function (el) { el.classList.add('in'); });
+  // review columns: a small left-to-right stagger within a row
+  $$('.rv__cols figure').forEach(function (f, i) { f.style.transitionDelay = (w.innerWidth > 1099 ? i * 90 : (w.innerWidth > 599 ? (i % 2) * 90 : 0)) + 'ms'; });
+
+  // letterbox wipe on the framed photos (bars part once, then are gone)
+  $$('.svc__frame, .area__img').forEach(function (el) {
+    el.classList.add('lbx');
+    ['t', 'b'].forEach(function (k) { var b = d.createElement('i'); b.className = 'lb lb--' + k; b.setAttribute('aria-hidden', 'true'); el.appendChild(b); });
+  });
+  onView($$('.lbx'), { rootMargin: '0px 0px -12% 0px' }, function (el) { el.classList.add('in'); });
 
   /* ---------------- seasonal footer line ---------------- */
   var note = d.querySelector('[data-season-note]');

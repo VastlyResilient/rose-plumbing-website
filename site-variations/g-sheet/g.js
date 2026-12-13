@@ -35,15 +35,17 @@
     }
     if (!document.body.animate) { finish(); return; }
     var E = { rise: 'cubic-bezier(.19,1,.22,1)', settle: 'cubic-bezier(.22,.61,.36,1)', develop: 'cubic-bezier(.32,.08,.24,1)' };
+    // Reduce Motion: the same entrance, gentler (shorter, ~2px of travel, the headline fades instead of rising through its mask)
+    var K = RM ? 0.55 : 1;
     function play(sel, fr, dur, at, ease, st) {
-      $$(sel).forEach(function (el, i) { anims.push(el.animate(fr, { duration: dur, delay: at + i * (st || 0), easing: ease, fill: 'both' })); });
+      $$(sel).forEach(function (el, i) { anims.push(el.animate(fr, { duration: dur * K, delay: (at + i * (st || 0)) * K, easing: ease, fill: 'both' })); });
     }
-    var LIFT = [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }];
+    var LIFT = [{ opacity: 0, transform: 'translateY(' + (RM ? 2 : 6) + 'px)' }, { opacity: 1, transform: 'none' }];
     play('.hero .eyebrow, .hero .rate', LIFT, 520, 60, E.settle, 70);
-    play('.hero .hl-line > span', [{ transform: 'translateY(120%)' }, { transform: 'none' }], 900, 180, E.rise, 90);
+    play('.hero .hl-line > span', RM ? [{ opacity: 0, transform: 'translateY(.08em)' }, { opacity: 1, transform: 'none' }] : [{ transform: 'translateY(120%)' }, { transform: 'none' }], 900, 180, E.rise, 90);
     play('.hero .hero__sub', LIFT, 560, 440, E.settle);
     play('.hero .cta-row > .btn', LIFT, 520, 500, E.settle, 70);
-    play('#plate', [{ clipPath: 'inset(12% 0 0 0)', opacity: 0 }, { clipPath: 'inset(0)', opacity: 1 }], 1100, 420, E.develop);
+    play('#plate', [{ clipPath: 'inset(' + (RM ? 4 : 12) + '% 0 0 0)', opacity: 0 }, { clipPath: 'inset(0)', opacity: 1 }], 1100, 420, E.develop);
     var left = anims.length;
     anims.forEach(function (a) { a.finished.then(tick, tick); });
     function tick() { if (--left <= 0) finish(); }
@@ -51,22 +53,41 @@
   if (document.fonts && document.fonts.ready) { var ran = false; var go = function () { if (!ran) { ran = true; heroEntrance(); } }; document.fonts.ready.then(go); setTimeout(go, 400); }
   else heroEntrance();
 
-  /* ---------- below the fold: WIPE / RISE / LIFT / INK / DEVELOP once, as each part reaches view ---------- */
-  var roles = $$('.stripe, .rise, .num, .ink, .develop, .proof, main .lift:not(.hero .lift)');
-  if ('IntersectionObserver' in window && !RM) {
+  /* ---------- below the fold: WIPE / RISE / LIFT / INK / DEVELOP once, as each part reaches view ----------
+     Dec 13 motion pass: the sheet is filled in like a work order. Head cells wipe across (WIPE), ruled rows fill in
+     top to bottom and their hairline draws after them (RULE / FILL), and four drafting marks play once on entry:
+     schematic service symbols plot, the visit boxes are ticked, the gauge needle settles, the check stamp presses.
+     Reduce Motion gets the same entrances, shorter and with ~2px of travel (g.css). Hidden states only apply under
+     .gm, which this script sets, so the page reads complete if g.js never runs. */
+  root.classList.add('gm');
+  // a wiping head is fully clipped before it runs, which IntersectionObserver reads as not visible, so its cell is watched instead
+  var hosts = [];
+  $$('main .cell__head, .ftr .cell__head').forEach(function (el) {
+    el.classList.add('wipe');
+    var h = el.parentElement; (h._wipe = h._wipe || []).push(el); if (hosts.indexOf(h) < 0) hosts.push(h);
+  });
+  $$('.weak li, .steps li, .svc__list li, .faq details').forEach(function (el) {
+    if (parseFloat(getComputedStyle(el).borderBottomWidth) > 0) el.classList.add('rule');
+  });
+  $$('.svc__list li, .faq details, .rv__top, .ftr__brand, .ftr .col ul, .bottom-bar').forEach(function (el) { el.classList.add('fill'); });
+  var roles = $$('.stripe, .rise, .num, .ink, .develop, .proof, main .lift:not(.hero .lift), .rule, .fill, .gauge').concat(hosts);
+  if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
       var k = 0;
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
-        var el = e.target;
-        el.style.transitionDelay = Math.min(k++ * 70, 420) + 'ms';
-        el.classList.add('in');
-        io.unobserve(el);
-        setTimeout(function () { el.style.transitionDelay = ''; }, 1700);
+        var t = e.target, d = Math.min(k++ * 70, 420) + 'ms';
+        io.unobserve(t);
+        (t._wipe || [t]).forEach(function (el) {
+          el.style.transitionDelay = d;
+          el.style.setProperty('--d', d);
+          el.classList.add('in');
+          setTimeout(function () { el.style.transitionDelay = ''; }, 1700);
+        });
       });
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.12 });
     roles.forEach(function (el) { io.observe(el); });
-  } else roles.forEach(function (el) { el.classList.add('in'); });
+  } else roles.forEach(function (t) { (t._wipe || [t]).forEach(function (el) { el.classList.add('in'); }); });
 
   /* ---------- header: its Call/Book pair appears once the hero's pair has left the screen ---------- */
   var hdr = $('#hdr'), cta = $('#herocta');
