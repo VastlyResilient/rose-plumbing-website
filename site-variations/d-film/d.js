@@ -113,7 +113,8 @@
     const dt = performance.now() - t0; if (dt > F.worst) F.worst = dt;
   }
   function updFilm() {
-    const p = prog('film'), fp = clamp(p / FILM_END);
+    /* 92% of the move plays before the intro; the last 8% is a slow settle that keeps going under the intro */
+    const p = prog('film'), fp = p < FILM_END ? .92 * clamp(p / FILM_END) : .92 + .08 * clamp((p - FILM_END) / (1 - FILM_END));
     if (fp !== F.fp || F.dirty) { drawFilm(fp); F.fp = fp; }
     const ho = 1 - sm(clamp((p - .025) / .085));
     put(hero, 'opacity', ho.toFixed(3)); put(hero, 'transform', ho >= .999 ? 'none' : `translateY(${(-(1 - ho) * 34).toFixed(1)}px)`); put(hero, 'visibility', ho <= 0 ? 'hidden' : 'visible');
