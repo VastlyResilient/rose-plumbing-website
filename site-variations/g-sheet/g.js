@@ -309,3 +309,20 @@
   addEventListener('scroll', req, { passive: true });
   addEventListener('resize', req);
 })();
+
+/* Dec 14: the figures panorama drifts slower than the page (Asterre). Runs only while on screen and scrolling. */
+(function () {
+  var sec = document.querySelector('.fig--dusk'), d = sec && sec.querySelector('.bd__drift');
+  if (!d) return;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches, on = false, raf = 0;
+  function apply() {
+    raf = 0;
+    var r = sec.getBoundingClientRect(), vh = innerHeight;
+    var p = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height)));
+    d.style.transform = 'translate3d(0,' + ((p - 0.5) * (RM ? 0.08 : 0.22) * r.height).toFixed(1) + 'px,0)';
+  }
+  function req() { if (on && !raf) raf = requestAnimationFrame(apply); }
+  new IntersectionObserver(function (es) { on = es[0].isIntersecting; req(); }, { rootMargin: '10% 0px' }).observe(sec);
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+})();

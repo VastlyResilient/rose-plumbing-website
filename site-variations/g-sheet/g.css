@@ -538,3 +538,127 @@ main.sheet > section.bleed + .stripe::before{border-top:0}
 }
 .bleed__h,.bleed__s{text-wrap:balance}
 .bleed__icons{width:fit-content;margin-left:auto;margin-right:auto}
+
+/* ======================================================================================================
+   Dec 14: section backdrops. Bobby: "too bland with just white". The plain paper sections each take a
+   photo backdrop, with the surface treatment of a different library reference that fits what the
+   section says. G's words, type (Urbanist), hairlines and hatch stripes stay, and so do the paper
+   sections (ledger, Bruno's review, services) between them for rhythm.
+     pain      motion-069 Frostbound   one cold photo is the whole palette; ink #0d1b24; frosted haze pane
+     figures   framer33-asterre        dimmed golden-hour panorama under 50% #261a11, cream type, slow drift
+     visit     motion-341 Drift        fixed blurred warm backdrop that never scrolls; rows of tinted glass
+     price     motion-373              tray-in-tray: a ticket card inside a tray, over a blurred boiler room
+     proof     framer21-rivelle        the same photo twice: blurred full-bleed behind a sharp card
+     faq       motion-107 Northstar    a warm amber-glass smear of the photo, whisper-weight white type
+   ====================================================================================================== */
+.bd{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bd picture,.bd img{position:absolute;inset:0;width:100%;height:100%}
+.bd img{object-fit:cover}
+.fig--dusk,.visit--drift,.price--ticket,.proof--night,.faq--amber,.pain{position:relative;isolation:isolate}
+.fig--dusk>*:not(.bd),.visit--drift>*:not(.bd),.price--ticket>*:not(.bd),.proof--night>*:not(.bd),.faq--amber>*:not(.bd){position:relative;z-index:1}
+
+/* --- pain: Frostbound. The plate becomes the whole section; the list sits on a pane of winter haze --- */
+.pain{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:44rem}
+.pain .pain__plate{position:absolute;inset:0;z-index:0;border:0;min-height:0;background:#9fc3d4}
+.pain .pain__plate img{object-position:72% 60%}
+.pain__tx{position:relative;z-index:1;margin:2rem 0 2rem 2rem;color:#0d1b24;
+  background:linear-gradient(180deg,rgba(236,240,243,.78),rgba(226,231,235,.66));
+  -webkit-backdrop-filter:blur(14px) saturate(115%);backdrop-filter:blur(14px) saturate(115%);
+  border:var(--hair) solid rgba(255,255,255,.7)}
+.pain .weak,.pain .weak li{border-color:rgba(13,27,36,.55)}
+.pain .weak .n{color:#3a5c72}
+.pain__turn{color:#5b7486}
+.pain.warmed .pain__turn{color:#0d1b24}
+
+/* --- figures: Asterre. Panorama under umber, cream everything, the photo drifts slower than the page --- */
+.bd--fig{background:#261a11}
+.bd--fig .bd__drift{position:absolute;left:0;right:0;top:-14%;bottom:-14%;will-change:transform}
+.bd--fig img{object-position:50% 60%}
+.bd--fig::after{content:"";position:absolute;inset:0;background:rgba(38,26,17,.5)}
+.fig--dusk{color:#e8e0d1}
+.fig--dusk .fig__row{border-top-color:rgba(232,224,209,.33)}
+.fig--dusk .fig__row li+li{border-left-color:rgba(232,224,209,.33)}
+.fig--dusk .cell__head{background:rgba(38,26,17,.28);border-bottom-color:rgba(232,224,209,.33);color:#e8e0d1;
+  text-transform:uppercase;letter-spacing:.12em;font-size:.8125rem;font-weight:500}
+.fig--dusk .cap{color:rgba(232,224,209,.78)}
+.fig--dusk .gauge{stroke:#e8e0d1}
+.fig--dusk .gauge__hub{fill:#e8e0d1}
+.fig--dusk .fig__h{padding-top:5rem;padding-bottom:3.4rem}
+.fig--dusk .num{padding-top:2.6rem}
+.fig--dusk .cap{padding-bottom:2.8rem}
+
+/* --- visit: Drift. A blurred warm room held still behind the rows (fixed inside a clip), glass rows --- */
+.bd--visit{clip-path:inset(0);background:#5a4630}
+.bd__fix{position:fixed;inset:0}
+.bd--visit::after{content:"";position:absolute;inset:0;background:rgba(28,18,6,.34)}
+.visit--drift{color:#fff}
+.visit--drift .steps{border-top-color:rgba(255,255,255,.3)}
+.visit--drift .steps li{border-bottom-color:rgba(255,255,255,.3);background:rgba(0,0,0,.2)}
+.visit--drift .steps li:nth-child(even){background:rgba(0,0,0,.14)}
+.visit--drift .steps p{color:rgba(255,255,255,.74)}
+.visit--drift .rn{color:#fff;border-right-color:rgba(255,255,255,.3)!important;background:rgba(0,0,0,.12)}
+.visit--drift .tick{stroke:#fff}
+.visit--drift .visit__plate{border-left-color:rgba(255,255,255,.3)}
+.visit--drift .visit__tx{padding-top:4.2rem}
+
+/* --- price: motion-373. Blurred boiler room, a warm-grey tray, a white ticket with a perforation --- */
+.price--ticket{display:block;padding:5rem var(--pad-x)}
+.bd--price::after{content:"";position:absolute;inset:0;background:rgba(40,28,14,.18)}
+.tray{max-width:46rem;margin:0 auto;padding:1rem;background:rgba(232,231,229,.62);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:var(--hair) solid rgba(255,255,255,.55)}
+.ticket{position:relative;background:#fff;padding:2rem 2rem 1.6rem;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.ticket__k{font-size:.75rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#888}
+.ticket .price__l{margin-top:1rem;font-size:clamp(1.3rem,2vw,1.75rem);line-height:1.22;max-width:none}
+.ticket__foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1.8rem;padding-top:1.4rem;
+  border-top:1.5px dashed #d9d7d3;position:relative}
+.ticket__foot::before,.ticket__foot::after{content:"";position:absolute;top:-.6rem;width:1.2rem;height:1.2rem;border-radius:50%;
+  background:rgba(232,231,229,1)}
+.ticket__foot::before{left:-2.6rem}
+.ticket__foot::after{right:-2.6rem}
+.ticket__note{font-size:.875rem;letter-spacing:var(--track-ui);color:#666}
+
+/* --- proof: Rivelle. Night door blurred behind, the sharp door in a viewfinder card, white words --- */
+.bd--proof::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,6,10,.38),rgba(9,6,10,.5))}
+.proof--night{color:#fff}
+.proof--night .proof__mark{border-right-color:rgba(255,255,255,.3)}
+.proof--night .crop{width:min(17.5rem,70%);aspect-ratio:281/343;padding:0}
+.proof--night .crop picture,.proof--night .crop img{display:block;width:100%;height:100%}
+.proof--night .crop img{object-fit:cover;object-position:50% 45%}
+.proof--night .crop::before,.proof--night .crop::after{inset:-.9rem;z-index:1;filter:invert(1)}
+.proof--night .stamp{mix-blend-mode:normal;stroke:#ff6a5a;z-index:2;right:-1.8rem;bottom:-1.8rem}
+.proof--night .proof__q figcaption{color:rgba(255,255,255,.72)}
+
+/* --- faq: Northstar. Amber glass: the warm house smeared, a 3-stop warm gradient, edge sheen --- */
+.bd--faq::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,0) 8%,rgba(255,255,255,0) 92%,rgba(255,255,255,.05)),
+             linear-gradient(180deg,rgba(34,14,0,.42),rgba(70,34,0,.36) 52%,rgba(120,84,30,.5))}
+.faq--amber{color:#fff}
+.faq--amber .faq__head{background:transparent;color:#fff;border-right-color:rgba(255,255,255,.28)}
+.faq--amber details{border-bottom-color:rgba(255,255,255,.28)}
+.faq--amber summary{font-weight:450}
+.faq--amber summary::after{background:linear-gradient(#fff,#fff) center/100% 1px no-repeat,linear-gradient(#fff,#fff) center/1px 100% no-repeat}
+.faq--amber details[open] summary::after{background:linear-gradient(#fff,#fff) center/100% 1px no-repeat}
+.faq--amber summary:hover{background:rgba(255,255,255,.06)}
+.faq--amber details p{color:rgba(255,255,255,.78)}
+.faq--amber details p a{color:#fff;border-bottom-color:#fff}
+
+@media (max-width:760px){
+  .pain{min-height:0;grid-template-columns:1fr}
+  .pain .pain__plate{aspect-ratio:auto}
+  .pain .pain__plate img{object-position:60% 40%}
+  .pain__tx{margin:14rem .75rem .75rem}
+  .fig--dusk .fig__h{padding-top:5.4rem;padding-bottom:2.2rem}
+  .fig--dusk .cell__head{font-size:.6875rem;letter-spacing:.1em}
+  .visit--drift .visit__tx{padding-top:2.6rem}
+  .price--ticket{padding:3rem .75rem}
+  .tray{padding:.6rem}
+  .ticket{padding:1.5rem 1.25rem 1.3rem}
+  .ticket__foot::before{left:-1.85rem}
+  .ticket__foot::after{right:-1.85rem}
+  .proof--night .crop{width:min(13rem,62%)}
+}
+.fig--dusk>.gauge{position:absolute}
+@media (max-width:760px){
+  .pain .pain__plate img{object-position:50% 22%}
+  .pain__tx{margin-top:19rem}
+}
