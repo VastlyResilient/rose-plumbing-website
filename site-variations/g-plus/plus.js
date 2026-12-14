@@ -121,7 +121,7 @@
   function go(dir) { var y = scrollY; if (!inFilm(y, dir)) return false; var to = target(y, dir); if (to === null) return false; glide(to); return true; }
 
   addEventListener('wheel', function (e) {
-    if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || inChat(e)) return;
     var dir = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0, now = performance.now(), fresh = now - lastWheel > 200;
     lastWheel = now;
     if (!dir || !inFilm(scrollY, dir) && !anim) return;
@@ -132,7 +132,8 @@
   addEventListener('scroll', function () { if (!anim && performance.now() - lastWheel > 200) gestureUsed = false; }, { passive: true });
 
   var ty = null;
-  addEventListener('touchstart', function (e) { ty = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  function inChat(e) { return e.target && e.target.closest && e.target.closest('.assist') || document.body.classList.contains('assist-on'); } // the chat scrolls itself
+  addEventListener('touchstart', function (e) { ty = e.touches.length === 1 && !inChat(e) ? e.touches[0].clientY : null; }, { passive: true });
   addEventListener('touchmove', function (e) {
     if (ty === null) return;
     var dy = ty - e.touches[0].clientY, dir = dy > 0 ? 1 : -1;

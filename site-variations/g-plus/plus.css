@@ -129,3 +129,60 @@ main.sheet > section.hero--film{display:block;height:430vh;height:430svh;positio
   .film__ticks{font-size:.625rem;letter-spacing:.08em}
   .film__ticks b:nth-child(2){left:52%}
 }
+
+/* ---------- 9. "Ask Rose" chat (December 14). Drawn in the sheet's own language: square corners, hairlines,
+   ink buttons, frosted paper. The button appears after the film; it sits bottom-right and the thermostat chip
+   moves bottom-left (as on phones) so neither covers the other. Call and Book stay in the header. ---------- */
+.thermo{right:auto;left:1.4rem}
+.assist-fab{position:fixed;right:1.4rem;bottom:1.4rem;z-index:38;display:inline-flex;align-items:center;gap:.6rem;height:3rem;padding:0 1.1rem 0 .9rem;
+  border:0;border-radius:0;background:var(--btn-bg);color:var(--btn-fg);font:600 .9375rem/1 var(--font);letter-spacing:.01em;cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1),background .2s}
+.assist-fab:hover{background:#000}
+.assist-fab.show{opacity:1;transform:none;pointer-events:auto}
+.assist-fab svg{width:1.15rem;height:1.15rem}
+.assist.open .assist-fab{opacity:0;pointer-events:none}
+.assist-panel{position:fixed;right:1.4rem;bottom:1.4rem;z-index:60;width:25rem;height:min(40rem,calc(100vh - var(--hdr-h) - 2.8rem));display:flex;flex-direction:column;
+  background:rgba(250,248,244,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--ink);border:var(--hair) solid var(--ink);
+  box-shadow:0 24px 70px rgba(0,0,0,.22);overflow:hidden;font-family:var(--font)}
+.assist-panel[hidden]{display:none}
+.assist-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;padding:1.1rem 1.25rem 1rem;border-bottom:var(--hair) solid var(--ink)}
+.assist-hd h2{margin:0;font-size:1.75rem;line-height:1;font-weight:600;letter-spacing:-.03em}
+.assist-hd h2::before{content:"";display:inline-block;width:.5rem;height:.5rem;margin:0 .5rem .3rem 0;background:var(--rose)}
+.assist-hd p{margin:.45rem 0 0;font-size:.8125rem;line-height:1.35;color:var(--ink-muted)}
+.assist-x{all:unset;cursor:pointer;display:grid;place-items:center;width:2.25rem;height:2.25rem;border:var(--hair) solid var(--rule-soft)}
+.assist-x:hover{border-color:var(--ink)}
+.assist-x svg{width:1.05rem;height:1.05rem}
+.assist-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:.6rem;padding:1.1rem 1.25rem .5rem}
+.assist-log .am{max-width:88%;padding:.7rem .9rem;font-size:1rem;line-height:1.4;overflow-wrap:anywhere}
+.assist-log .am p{margin:0}.assist-log .am p+p,.assist-log .am ul,.assist-log .am ol{margin-top:.4rem}.assist-log .am ul,.assist-log .am ol{margin-bottom:0;padding-left:1.1rem}
+.assist-log .am.bot{align-self:flex-start;background:var(--cell-head);border-left:2px solid var(--rose)}
+.assist-log .am.user{align-self:flex-end;background:var(--btn-bg);color:var(--btn-fg)}
+.assist-log .am a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.assist-log .dots{display:inline-flex;gap:4px;padding:6px 0}
+.assist-log .dots i{width:5px;height:5px;background:var(--ink-muted);animation:aDot 1s 12 ease-in-out}
+.assist-log .dots i:nth-child(2){animation-delay:.15s}.assist-log .dots i:nth-child(3){animation-delay:.3s}
+@keyframes aDot{0%,100%{opacity:.25}50%{opacity:1}}
+.assist-chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:.4rem 1.25rem .8rem}
+.assist-chips[hidden]{display:none}
+.assist-chips button{all:unset;cursor:pointer;padding:.5rem .75rem;border:var(--hair) solid var(--rule-soft);font-size:.875rem;line-height:1.2;background:rgba(255,255,255,.5)}
+.assist-chips button:hover{border-color:var(--ink)}
+.assist-form{display:flex;align-items:flex-end;gap:.5rem;margin:0 1.25rem;padding:.35rem .35rem .35rem .85rem;border:var(--hair) solid var(--ink);background:#fff}
+.assist-form textarea{flex:1;min-width:0;max-height:120px;padding:.45rem 0;border:0;outline:0;resize:none;background:none;font:400 1rem/1.4 var(--font);color:var(--ink)}
+.assist-form button{all:unset;cursor:pointer;display:grid;place-items:center;width:2.25rem;height:2.25rem;background:var(--btn-bg);color:var(--btn-fg)}
+.assist-form button svg{width:1rem;height:1rem}
+.assist-form.busy button{opacity:.35;pointer-events:none}
+.assist-acts{display:flex;gap:.5rem;margin-top:.9rem;padding:.9rem 1.25rem 1.1rem;border-top:var(--hair) solid var(--ink)}
+.assist-acts a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;height:2.6rem;border:var(--hair) solid var(--ink);color:var(--ink);text-decoration:none;font-size:.9375rem;font-weight:600}
+.assist-acts a:hover{background:rgba(0,0,0,.04)}
+.assist-acts a.call{background:var(--rose);border-color:var(--rose);color:#fff}
+.assist-acts svg{width:.95rem;height:.95rem}
+@media (max-width:760px){
+  .thermo{left:.75rem}
+  .assist-fab{right:.75rem;bottom:.75rem;width:3.1rem;height:3.1rem;padding:0;justify-content:center}
+  .assist-fab span{display:none}
+  .assist-fab svg{width:1.3rem;height:1.3rem}
+  .assist-panel{inset:0;width:auto;height:auto;height:100dvh;border:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.assist-on{overflow:hidden}
+  .assist-acts{padding-bottom:max(1.1rem,env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.assist-fab{transition:opacity .2s}}
