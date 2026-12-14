@@ -75,11 +75,11 @@
   function apply() {
     raf = 0;
     var r = plate.getBoundingClientRect(), vh = innerHeight;
-    var k = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (vh * 0.6)));
+    var k = Math.max(0, Math.min(1, (vh * 0.98 - r.top) / (vh * 0.45))); // starts as the photo enters, full night by mid-screen
     k = Math.round(k * 100) / 100;
     if (k !== last) { last = k; pain.style.setProperty('--night', k); }
   }
   function req() { if (on && !raf) raf = requestAnimationFrame(apply); }
-  new IntersectionObserver(function (es) { on = es[0].isIntersecting; if (on) req(); }, { rootMargin: '20% 0px' }).observe(pain);
+  new IntersectionObserver(function (es) { on = es[0].isIntersecting; if (on) req(); }, { rootMargin: '40% 0px' }).observe(pain);
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
 })();
