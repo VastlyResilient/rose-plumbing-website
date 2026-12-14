@@ -662,3 +662,16 @@ main.sheet > section.bleed + .stripe::before{border-top:0}
   .pain .pain__plate img{object-position:50% 22%}
   .pain__tx{margin-top:19rem}
 }
+
+/* Dec 14: services come into focus as you scroll. The row on the reading line (the existing .on) turns bold and
+   sharp; the others soften with a light blur and fade back. Hover or keyboard focus clears the blur on any row. */
+.svc__list .t,.svc__list .t b,.svc__list .t span,.svc__list .n,.svc__list .sym{transition:filter .5s var(--e-settle),opacity .5s var(--e-settle),font-weight .4s var(--e-settle),color .4s var(--e-settle)}
+.svc__list button:not(.on) .t,.svc__list button:not(.on) .n,.svc__list button:not(.on) .sym{filter:blur(1.5px);opacity:.46}
+.svc__list button:not(.on):hover .t,.svc__list button:not(.on):hover .n,.svc__list button:not(.on):hover .sym,
+.svc__list button:focus-visible .t,.svc__list button:focus-visible .n,.svc__list button:focus-visible .sym{filter:none;opacity:.8}
+.svc__list button.on .t b{font-weight:700;letter-spacing:-.035em}
+.svc__list button.on .t span{font-weight:500}
+.svc__list button.on .sym{stroke-width:1.8}
+@media (prefers-reduced-motion:reduce){
+  .svc__list button:not(.on) .t,.svc__list button:not(.on) .n,.svc__list button:not(.on) .sym{filter:blur(1px)}
+}
