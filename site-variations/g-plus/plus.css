@@ -77,3 +77,16 @@ main.sheet > section.hero--film{display:block;height:430vh;height:430svh;positio
   .hero--film .headline{font-size:min(3rem,11.5vw)}
   .film__scale{left:3.7rem;right:var(--pad-x)}
 }
+
+/* Dec 14: the house turns to night as soon as it is on screen (scroll-scrubbed, not waiting for the turn line),
+   and the list sits on dark frosted glass with white type. */
+.pain .pain__plate .warm{transition:none;opacity:var(--night,0)}
+.pain.warmed .pain__plate .warm{opacity:var(--night,0)}
+.pain__tx{color:#fff;background:linear-gradient(180deg,rgba(10,14,22,.62),rgba(10,14,22,.5));
+  -webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%);border-color:rgba(255,255,255,.16)}
+.pain .weak,.pain .weak li{border-color:rgba(255,255,255,.28)}
+.pain .weak .n{color:rgba(255,255,255,.6)}
+.pain__turn,.pain.warmed .pain__turn{color:#fff}
+.pain__turn{opacity:.55;transition:opacity .6s var(--e-settle)}
+.pain.warmed .pain__turn{opacity:1}
+@media (max-width:760px){ .pain{background:#141b26} }
