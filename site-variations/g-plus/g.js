@@ -192,7 +192,14 @@
   var raf = 0;
   function frame() {
     raf = 0;
-    if (plate.getBoundingClientRect().bottom > 0) drawFrame(progress());
+    var again = false;
+    if (plate.getBoundingClientRect().bottom > 0) {
+      // the picture eases toward the scroll position (fluid), then stops: no rAF once it has caught up
+      var tp = progress();
+      if (shownP < 0 || RM || Math.abs(tp - shownP) > 0.5) shownP = tp;
+      else { shownP += (tp - shownP) * 0.2; if (Math.abs(tp - shownP) < 0.002) shownP = tp; else again = true; }
+      drawFrame(shownP);
+    }
     hdrCheck();
     if (turn) pain.classList.toggle('warmed', turn.getBoundingClientRect().top < innerHeight * 0.72);
     if (words.length) {
@@ -202,7 +209,9 @@
       if (n !== lit) { lit = n; for (var i = 0; i < words.length; i++) words[i].classList.toggle('on', i < n); }
     }
     spy();
+    if (again) req();
   }
+  var shownP = -1;
   function req() { if (!raf) raf = requestAnimationFrame(frame); }
   addEventListener('scroll', req, { passive: true });
   addEventListener('resize', function () { size(); req(); });

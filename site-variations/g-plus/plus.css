@@ -119,3 +119,13 @@ main.sheet > section.hero--film{display:block;height:430vh;height:430svh;positio
 /* Dec 14 (Bobby): 35+ in white, not gold, underlined */
 .beat__num{color:#fff;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em;text-decoration-skip-ink:none;
   text-shadow:0 1px 2px rgba(8,10,14,.55),0 2px 10px rgba(8,10,14,.42),0 6px 34px rgba(8,10,14,.5)}
+/* Dec 14: three-label scale placed at the film stops (Cellar doors, Basement, Boiler) */
+.film__ticks{position:relative;display:block;height:1.2em}
+.film__ticks b{position:absolute;top:0;white-space:nowrap}
+.film__ticks b:nth-child(1){left:0}
+.film__ticks b:nth-child(2){left:41%;transform:translateX(-50%);display:block}
+.film__ticks b:nth-child(3){right:0}
+@media (max-width:760px){
+  .film__ticks{font-size:.625rem;letter-spacing:.08em}
+  .film__ticks b:nth-child(2){left:52%}
+}
