@@ -469,3 +469,72 @@ main.sheet > section + section{border-top:var(--hair) solid var(--ink)}
 @keyframes g-stamp-rm{0%{opacity:0;transform:rotate(-11deg) scale(1.05)}100%{opacity:.82;transform:rotate(-11deg) scale(1)}}
 /* burner flame: canvas over the sight glass only; runs only while the plate is on screen */
 .visit__plate .flame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* ---------- Dec 13: full-bleed photo breaks. The picture leaves the sheet and runs edge to edge; it starts sharp
+   and softens to a slight blur as its words arrive (a pre-blurred copy fades in, so no live filter). A white
+   hairline frame with registration ticks keeps the service-sheet language; no panel sits behind the text. ---------- */
+main.sheet > section.bleed{position:relative;overflow:hidden;border:0;margin:0 calc(-1 * var(--inset));
+  min-height:max(34rem,100svh);display:grid;place-items:center;color:#fff;isolation:isolate}
+main.sheet > section.bleed + .stripe::before{border-top:0}
+.bleed__media{position:absolute;inset:-8% 0;z-index:-2;will-change:transform}
+.bleed__media picture,.bleed__media img{position:absolute;inset:0;width:100%;height:100%}
+.bleed__media img{object-fit:cover}
+.bleed__soft{opacity:var(--soft,.85)}
+.bleed--night img{object-position:50% 62%}
+.bleed--basement img{object-position:45% 55%}
+.bleed--room img{object-position:60% 55%}
+.bleed::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 70% 60% at 50% 52%,rgba(18,12,8,.46),rgba(18,12,8,.12) 70%,rgba(18,12,8,.28))}
+.bleed__frame{position:absolute;inset:var(--inset);border:var(--hair) solid rgba(255,255,255,.5);pointer-events:none}
+.bleed__frame::before,.bleed__frame::after{content:"";position:absolute;width:1.25rem;height:1.25rem;border:0 solid #fff}
+.bleed__frame::before{left:-1px;top:-1px;border-left-width:2px;border-top-width:2px}
+.bleed__frame::after{right:-1px;bottom:-1px;border-right-width:2px;border-bottom-width:2px}
+.bleed__tx{position:relative;max-width:min(58rem,calc(100% - 2 * var(--inset) - 2rem));text-align:center;padding:4rem 0;
+  text-shadow:0 1px 18px rgba(0,0,0,.35)}
+.bleed__k{display:inline-block;font-size:.8125rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:.35rem .7rem;border:var(--hair) solid rgba(255,255,255,.7)}
+.bleed__h{margin-top:1.4rem;font-size:clamp(2.4rem,5.4vw,5.6rem);font-weight:600;line-height:.98;letter-spacing:-.045em}
+.bleed__s{margin:1.2rem auto 0;max-width:34rem;font-size:clamp(1.05rem,1.35vw,1.3rem);font-weight:450;line-height:1.4;letter-spacing:var(--track-text);opacity:.94}
+.bleed__icons{display:grid;grid-template-columns:repeat(4,minmax(0,9.5rem));justify-content:center;margin-top:2.8rem;
+  border-top:var(--hair) solid rgba(255,255,255,.55)}
+.bleed__icons li{border-right:var(--hair) solid rgba(255,255,255,.55)}
+.bleed__icons li:first-child{border-left:var(--hair) solid rgba(255,255,255,.55)}
+.bleed__icons li>a,.bleed__icons li>svg{display:block}
+.bleed__icons li a,.bleed__icons li{font-size:.875rem;font-weight:500;letter-spacing:var(--track-ui);line-height:1.25}
+.bleed__icons li{padding:1.2rem .6rem .2rem}
+.bleed__icons svg{width:2.6rem;height:2.6rem;margin:0 auto .7rem;fill:none;stroke:#fff;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;overflow:visible;
+  filter:drop-shadow(0 1px 6px rgba(0,0,0,.3))}
+.bleed__icons a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.bleed__icons a:hover{text-decoration-thickness:2px}
+
+/* entrances: label wipes, headline rises, sub-line lifts, icons draw one after another */
+.gm .bleed__k{clip-path:inset(0 100% 0 0);transition:clip-path .9s var(--e-wipe)}
+.gm .bleed__h,.gm .bleed__s{opacity:0;transform:translateY(1.6rem);transition:opacity .9s var(--e-settle),transform 1.1s var(--e-rise)}
+.gm .bleed__s{transition-delay:.18s}
+.gm .bleed__icons{clip-path:inset(0 50% 0 50%);transition:clip-path 1s var(--e-wipe) .25s}
+.gm .bleed__icons span{opacity:0;transition:opacity .6s var(--e-settle)}
+.gm .bleed__icons path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s var(--e-settle)}
+.gm .bleed__frame{opacity:0;transform:scale(1.025);transition:opacity 1.2s var(--e-settle),transform 1.4s var(--e-rise)}
+.bleed.in .bleed__k{clip-path:inset(0 0 0 0)}
+.bleed.in .bleed__h,.bleed.in .bleed__s{opacity:1;transform:none}
+.bleed.in .bleed__icons{clip-path:inset(0 0 0 0)}
+.bleed.in .bleed__icons span{opacity:1}
+.bleed.in .bleed__icons path{stroke-dashoffset:0}
+.bleed.in .bleed__frame{opacity:1;transform:none}
+.bleed.in .bleed__icons li:nth-child(1) path,.bleed.in .bleed__icons li:nth-child(1) span{transition-delay:.45s}
+.bleed.in .bleed__icons li:nth-child(2) path,.bleed.in .bleed__icons li:nth-child(2) span{transition-delay:.6s}
+.bleed.in .bleed__icons li:nth-child(3) path,.bleed.in .bleed__icons li:nth-child(3) span{transition-delay:.75s}
+.bleed.in .bleed__icons li:nth-child(4) path,.bleed.in .bleed__icons li:nth-child(4) span{transition-delay:.9s}
+
+@media (max-width:760px){
+  main.sheet > section.bleed{min-height:max(32rem,92svh)}
+  .bleed__frame{inset:.75rem}
+  .bleed__tx{max-width:calc(100% - 3rem);padding:3rem 0}
+  .bleed__h{font-size:clamp(2.2rem,10.5vw,3.2rem)}
+  .bleed__icons{grid-template-columns:repeat(2,minmax(0,9rem));margin-top:2.2rem}
+  .bleed__icons li:nth-child(3){border-left:var(--hair) solid rgba(255,255,255,.55)}
+  .bleed__icons li:nth-child(n+3){border-top:var(--hair) solid rgba(255,255,255,.55)}
+  .bleed__icons li{padding:1rem .5rem .9rem}
+}
+.bleed__h,.bleed__s{text-wrap:balance}
+.bleed__icons{width:fit-content;margin-left:auto;margin-right:auto}

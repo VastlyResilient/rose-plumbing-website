@@ -270,3 +270,42 @@
     }, { rootMargin: '0px' }).observe(fig);
   }
 })();
+
+/* Dec 13: full-bleed photo breaks. Words arrive once (IntersectionObserver). While a break is on screen and the
+   page is scrolling, the picture drifts slower than the page and the pre-blurred copy fades from sharp to soft.
+   Nothing runs at rest or off screen. Under Reduce Motion the drift is a third as large; the blur still eases in. */
+(function () {
+  var els = Array.prototype.slice.call(document.querySelectorAll('.bleed'));
+  if (!els.length) return;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var AMP = RM ? 0.025 : 0.07;
+  var live = [], raf = 0;
+  function apply() {
+    raf = 0;
+    var vh = innerHeight;
+    live.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      var p = (vh - r.top) / (vh + r.height); // 0 entering at the bottom, 1 leaving at the top
+      p = Math.max(0, Math.min(1, p));
+      var soft = Math.max(0, Math.min(1, (p - 0.12) / 0.3));
+      el._m.style.transform = 'translate3d(0,' + ((0.5 - p) * AMP * 2 * r.height).toFixed(1) + 'px,0)';
+      el.style.setProperty('--soft', (0.15 + soft * 0.8).toFixed(3));
+    });
+  }
+  function req() { if (!raf && live.length) raf = requestAnimationFrame(apply); }
+  els.forEach(function (el) { el._m = el.querySelector('.bleed__media'); });
+  if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var i = live.indexOf(e.target);
+      if (e.isIntersecting) { if (i < 0) live.push(e.target); } else if (i >= 0) live.splice(i, 1);
+    });
+    req();
+  }, { rootMargin: '10% 0px' });
+  var words = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); words.unobserve(e.target); } });
+  }, { threshold: 0.32 });
+  els.forEach(function (el) { io.observe(el); words.observe(el); });
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+})();
