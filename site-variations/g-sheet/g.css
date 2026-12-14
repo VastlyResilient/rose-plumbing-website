@@ -467,3 +467,5 @@ main.sheet > section + section{border-top:var(--hair) solid var(--ink)}
 }
 @keyframes g-needle-rm{0%{transform:rotate(-24deg)}100%{transform:rotate(8deg)}}
 @keyframes g-stamp-rm{0%{opacity:0;transform:rotate(-11deg) scale(1.05)}100%{opacity:.82;transform:rotate(-11deg) scale(1)}}
+/* burner flame: canvas over the sight glass only; runs only while the plate is on screen */
+.visit__plate .flame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

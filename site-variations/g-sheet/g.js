@@ -207,3 +207,66 @@
   addEventListener('resize', function () { size(); req(); });
   size(); req();
 })();
+
+/* Burner flame (Dec 13, Bobby: "have this flame slightly burning").
+   Re-draws only the sight-glass ellipse of the photo with a gentle sway, stretch and glow.
+   ~24fps, only while the plate is on screen; stops completely when it leaves. */
+(function () {
+  var fig = document.querySelector('.visit__plate'); if (!fig) return;
+  var img = fig.querySelector('img'); if (!img || !window.HTMLCanvasElement) return;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // sight glass in source-image fractions: centre x/y, radius x (of width) / y (of height)
+  var GLASS = { d: [.455, .54, .069, .142], m: [.397, .542, .169, .15] };
+  var cv = document.createElement('canvas'); cv.className = 'flame'; cv.setAttribute('aria-hidden', 'true');
+  fig.appendChild(cv);
+  var cx = cv.getContext('2d'), on = false, raf = 0, t0 = performance.now(), g = null;
+  function geo() {
+    if (!img.naturalWidth) return null;
+    var dpr = Math.min(devicePixelRatio || 1, 2), W = fig.clientWidth, H = fig.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var nw = img.naturalWidth, nh = img.naturalHeight, s = Math.max(W / nw, H / nh);
+    var dw = nw * s, dh = nh * s, ox = (W - dw) * .4, oy = (H - dh) * .5;
+    var k = /-m\./.test(img.currentSrc || img.src) ? GLASS.m : GLASS.d;
+    return { dpr: dpr, s: s, ox: ox, oy: oy, nw: nw, nh: nh,
+      gx: ox + k[0] * dw, gy: oy + k[1] * dh, rx: k[2] * dw, ry: k[3] * dh };
+  }
+  function n(t, a, b) { return Math.sin(t * a) * .6 + Math.sin(t * b + 1.7) * .4; } // soft pseudo-noise
+  function draw(now) {
+    if (!g) return;
+    var t = (now - t0) / 1000, amp = RM ? .45 : 1;
+    var c = cx; c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+    c.save(); c.beginPath(); c.ellipse(g.gx, g.gy, g.rx * .97, g.ry * .97, 0, 0, Math.PI * 2); c.clip();
+    var top = g.gy - g.ry, bot = g.gy + g.ry, base = g.gy + g.ry * .78, h = bot - top;
+    var sy = 1 + .045 * amp * (n(t, 2.3, 3.7) * .7 + .3);         // flame breathes taller/shorter from its base
+    var step = 2;
+    for (var y = top; y < bot; y += step) {
+      var up = Math.max(0, Math.min(1, (base - y) / h));           // 0 at base, ~1 at tip
+      var sway = g.rx * .045 * amp * up * up * (Math.sin(t * 5.1 - y * .09) * .7 + Math.sin(t * 8.3 - y * .21) * .3);
+      var srcY = base + (y - base) / sy;                           // display row -> source row
+      var sx = (g.gx - g.rx - g.ox) / g.s, sw = (2 * g.rx) / g.s;
+      c.drawImage(img, sx, (srcY - g.oy) / g.s, sw, step / g.s, g.gx - g.rx + sway, y, 2 * g.rx, step + .5);
+    }
+    // warm glow that rises and falls with the flame
+    var a = (.10 + .08 * (n(t, 3.1, 6.7) * .5 + .5)) * (RM ? .7 : 1);
+    var gr = c.createRadialGradient(g.gx - g.rx * .2, base - g.ry * .3, 0, g.gx - g.rx * .2, base - g.ry * .3, g.rx * 1.1);
+    gr.addColorStop(0, 'rgba(255,170,70,' + a + ')'); gr.addColorStop(1, 'rgba(255,120,40,0)');
+    c.globalCompositeOperation = 'lighter'; c.fillStyle = gr; c.fillRect(g.gx - g.rx, top, 2 * g.rx, h);
+    c.restore(); c.globalCompositeOperation = 'source-over';
+  }
+  function loop(now) {
+    raf = 0; if (!on) return;
+    draw(now);
+    raf = -1; setTimeout(function () { raf = 0; if (on) raf = requestAnimationFrame(loop); }, 36); // ~24fps, no idle rAF wakeups
+  }
+  function start() { if (!raf && on && g) raf = requestAnimationFrame(loop); }
+  function ready() { g = geo(); start(); }
+  img.addEventListener('load', ready); if (img.complete && img.naturalWidth) ready();
+  addEventListener('resize', function () { if (img.naturalWidth) { g = geo(); if (!on) draw(performance.now()); } });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      on = es[0].isIntersecting;
+      if (on) { if (!g && img.naturalWidth) g = geo(); start(); }
+      else if (raf > 0) { cancelAnimationFrame(raf); raf = 0; }
+    }, { rootMargin: '0px' }).observe(fig);
+  }
+})();
