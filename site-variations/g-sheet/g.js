@@ -161,7 +161,7 @@
   var lit = -1;
 
   /* ---------- services: the plate shows the service you are on ---------- */
-  var btns = $$('.svc__list button'), pics = $$('#svcplate picture'), svc = $('#services'), svcPlate = $('.svc__plate'), active = '', hold = 0;
+  var btns = $$('.svc__list button'), pics = $$('#svcplate [data-k]'), svc = $('#services'), svcPlate = $('.svc__plate'), active = '', hold = 0;
   function setSvc(k) {
     if (k === active) return; active = k;
     btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === k); });
@@ -224,8 +224,8 @@
     if (!img.naturalWidth) return null;
     var dpr = Math.min(devicePixelRatio || 1, 2), W = fig.clientWidth, H = fig.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    var nw = img.naturalWidth, nh = img.naturalHeight, s = Math.max(W / nw, H / nh);
-    var dw = nw * s, dh = nh * s, ox = (W - dw) * .4, oy = (H - dh) * .5;
+    var nw = img.naturalWidth, nh = img.naturalHeight, s = Math.min(W / nw, H / nh); // photo shown whole (contain)
+    var dw = nw * s, dh = nh * s, ox = (W - dw) * .5, oy = (H - dh) * .5;
     var k = /-m\./.test(img.currentSrc || img.src) ? GLASS.m : GLASS.d;
     return { dpr: dpr, s: s, ox: ox, oy: oy, nw: nw, nh: nh,
       gx: ox + k[0] * dw, gy: oy + k[1] * dh, rx: k[2] * dw, ry: k[3] * dh };

@@ -675,3 +675,35 @@ main.sheet > section.bleed + .stripe::before{border-top:0}
 @media (prefers-reduced-motion:reduce){
   .svc__list button:not(.on) .t,.svc__list button:not(.on) .n,.svc__list button:not(.on) .sym{filter:blur(1px)}
 }
+
+/* Dec 14: every content photo is shown whole. The photo sits at "contain" and a blurred, darkened copy of itself
+   fills any spare space, so nothing is cut off and the frame never shows empty bars. Static; nothing animates. */
+.pic__bg,.pic__fg{position:absolute;inset:0;width:100%;height:100%}
+.pic__bg{object-fit:cover;filter:blur(22px) brightness(.72) saturate(1.1);transform:scale(1.15);z-index:0}
+.pic__fg{object-fit:contain;object-position:50% 50%;z-index:1}
+.svc__frame .pic{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .45s var(--e-settle)}
+.svc__frame .pic.on{opacity:1}
+.svc__frame img.pic__fg{object-fit:contain}
+.visit__plate img.pic__fg{object-fit:contain;object-position:50% 50%}
+.visit__plate img.pic__bg{object-fit:cover}
+.visit__plate .flame{z-index:2}
+.area__plate{min-height:0;aspect-ratio:16/9;align-self:start}
+.area__plate img{object-fit:contain}
+.proof--night .crop{width:min(27rem,90%);aspect-ratio:16/9}
+.proof--night .crop img{object-fit:contain}
+@media (max-width:760px){
+  .svc__plate{height:auto;aspect-ratio:16/9}
+  .visit__plate{aspect-ratio:16/9}
+  .area__plate{aspect-ratio:16/9}
+  .proof--night .crop{width:100%}
+  .pain{background:#dfe6ea}
+  .pain .pain__plate{position:relative;inset:auto;aspect-ratio:4/5}
+  .pain .pain__plate img{object-position:50% 60%}
+  .pain__tx{margin:-2.5rem .75rem .75rem}
+}
+.svc__frame,.svc__frame .pic,.visit__plate,.area__plate{contain:paint}
+@media (max-width:760px){.proof--night .crop{width:calc(100% - 2.6rem)}}
+@media (min-width:761px){
+  .svc{grid-template-columns:1fr 1fr}
+  .svc__plate{height:auto;aspect-ratio:4/3;max-height:calc(100svh - var(--hdr-h))}
+}
