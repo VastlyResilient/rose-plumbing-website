@@ -90,3 +90,29 @@ main.sheet > section.hero--film{display:block;height:430vh;height:430svh;positio
 .pain__turn{opacity:.55;transition:opacity .6s var(--e-settle)}
 .pain.warmed .pain__turn{opacity:1}
 @media (max-width:760px){ .pain{background:#141b26} }
+
+/* ---------- Dec 14: legible white text on the bright clean basement (Bobby: "undershadows, or subtle drops that look nice") ----------
+   Three stacked soft shadows (a crisp contact drop, a mid halo, a wide bloom) instead of one faint one, and a softer,
+   larger dark falloff that also reaches the bottom-left where beat 3 sits. Still no band or panel over the film. */
+.beat--2,.beat--3{text-shadow:0 1px 2px rgba(8,10,14,.55),0 2px 10px rgba(8,10,14,.42),0 6px 34px rgba(8,10,14,.5)}
+.beat__k{text-shadow:0 1px 2px rgba(8,10,14,.7),0 1px 12px rgba(8,10,14,.5)}
+.beat__s{opacity:1;text-shadow:0 1px 2px rgba(8,10,14,.7),0 2px 14px rgba(8,10,14,.55)}
+.beat__num{text-shadow:0 1px 2px rgba(60,20,0,.6),0 4px 26px rgba(30,10,0,.55)}
+.film__shade{background:
+  radial-gradient(ellipse 70% 60% at 26% 50%,rgba(10,12,16,.62),rgba(10,12,16,0) 72%),
+  radial-gradient(ellipse 80% 55% at 22% 100%,rgba(10,12,16,.6),rgba(10,12,16,0) 70%),
+  linear-gradient(180deg,rgba(10,12,16,.12),rgba(10,12,16,.22))}
+.film__ticks,.film__hint{text-shadow:0 1px 2px rgba(8,10,14,.7),0 1px 10px rgba(8,10,14,.55)}
+.film__bar{box-shadow:0 1px 6px rgba(8,10,14,.35)}
+@media (max-width:760px){
+  .film__shade{background:
+    radial-gradient(ellipse 120% 50% at 30% 50%,rgba(10,12,16,.62),rgba(10,12,16,0) 75%),
+    radial-gradient(ellipse 130% 45% at 30% 100%,rgba(10,12,16,.62),rgba(10,12,16,0) 72%),
+    linear-gradient(180deg,rgba(10,12,16,.12),rgba(10,12,16,.24))}
+}
+/* beat 1 is dark type on the light wash: a soft paper halo under it keeps it crisp over the bright stairwell on phones */
+.beat--1 .eyebrow,.beat--1 .rate,.beat--1 .headline,.beat--1 .hero__sub{text-shadow:0 0 2px rgba(244,241,236,.9),0 1px 18px rgba(244,241,236,.95),0 0 42px rgba(244,241,236,.75)}
+.beat--1 .headline .muted{color:#5d5a55}
+.film__ticks b{opacity:.82;font-weight:600}
+.film__ticks b.on{opacity:1}
+.film__ticks,.film__hint{text-shadow:0 1px 2px rgba(8,10,14,.85),0 0 8px rgba(8,10,14,.6),0 2px 18px rgba(8,10,14,.45)}

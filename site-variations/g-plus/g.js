@@ -108,7 +108,7 @@
     if (imgs[i]) return;
     var im = new Image(); im.decoding = 'async';
     im.onload = function () { im._ok = true; if (i === 0 || needDraw) req(); };
-    im.src = 'media/film/' + dir + '/' + ('00' + (F0 + i)).slice(-3) + '.webp';
+    im.src = 'media/film/' + dir + '/' + ('00' + (F0 + i)).slice(-3) + '.webp?v=1214d';
     imgs[i] = im;
   }
   function loadAll() {
