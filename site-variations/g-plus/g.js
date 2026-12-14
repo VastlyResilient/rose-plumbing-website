@@ -101,14 +101,14 @@
   var F0 = 0, F1 = 79, N = F1 - F0 + 1, imgs = new Array(N), dir = '', last = '', cw = 0, ch = 0;
   function pickDir() {
     var portrait = innerHeight > innerWidth, dpr = window.devicePixelRatio || 1;
-    if (portrait) return dpr >= 2 ? 'fa-mh' : 'fa-m';
-    return plate.clientWidth * dpr > 1500 ? 'fa-dh' : 'fa-d';
+    if (portrait) return dpr >= 2 ? 'fb-mh' : 'fb-m';
+    return plate.clientWidth * dpr > 1500 ? 'fb-dh' : 'fb-d';
   }
   function load(i) {
     if (imgs[i]) return;
     var im = new Image(); im.decoding = 'async';
     im.onload = function () { im._ok = true; if (i === 0 || needDraw) req(); };
-    im.src = '../shared/film/' + dir + '/' + ('00' + (F0 + i)).slice(-3) + '.webp';
+    im.src = 'media/film/' + dir + '/' + ('00' + (F0 + i)).slice(-3) + '.webp';
     imgs[i] = im;
   }
   function loadAll() {

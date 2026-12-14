@@ -39,7 +39,7 @@ main.sheet > section.hero--film{display:block;height:430vh;height:430svh;positio
   .beat--1 .hero__copy{padding-top:1rem}
   .beat__big{font-size:clamp(2.4rem,11.5vw,3.6rem)}
   .beat--3{bottom:4.6rem}
-  .film__ticks b:nth-child(2),.film__ticks b:nth-child(4){display:none}
+  .film__ticks b:nth-child(2){display:none}
   .film__scale{bottom:1rem}
 }
 
